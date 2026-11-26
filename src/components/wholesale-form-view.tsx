@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { useStore } from "@/components/providers/store-provider";
+import type { Locale } from "@/lib/locale";
 
 const schema = z.object({
   fullName: z.string().min(2),
@@ -20,202 +21,114 @@ const schema = z.object({
   details: z.string().min(10),
 });
 
-export function WholesaleFormView() {
+type FormValues = z.infer<typeof schema>;
+
+const formFields: Array<{
+  autoComplete?: string;
+  label: Record<Locale, string>;
+  name: Exclude<keyof FormValues, "details">;
+  type?: "date" | "email" | "number" | "tel" | "text";
+}> = [
+  { autoComplete: "name", label: { tr: "Ad Soyad", en: "Full Name" }, name: "fullName" },
+  { autoComplete: "organization", label: { tr: "Firma Adı", en: "Company Name" }, name: "companyName" },
+  { autoComplete: "tel", label: { tr: "Telefon", en: "Phone" }, name: "phone", type: "tel" },
+  { autoComplete: "email", label: { tr: "E-posta", en: "Email" }, name: "email", type: "email" },
+  { autoComplete: "address-level1", label: { tr: "Şehir", en: "City" }, name: "city" },
+  { autoComplete: "address-level2", label: { tr: "İlçe", en: "District" }, name: "district" },
+  { label: { tr: "İhtiyaç Türü", en: "Request Type" }, name: "eventType" },
+  { label: { tr: "Talep Edilen Tarih", en: "Requested Date" }, name: "eventDate", type: "date" },
+  { label: { tr: "Tahmini Adet", en: "Estimated Quantity" }, name: "quantity", type: "number" },
+  { label: { tr: "Tahmini Bütçe", en: "Estimated Budget" }, name: "budget", type: "number" },
+];
+
+export function WholesaleFormView({ locale }: { locale: Locale }) {
   const { submitWholesaleInquiry } = useStore();
-  const form = useForm<z.infer<typeof schema>>({
+  const tr = locale === "tr";
+  const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      city: "Istanbul",
-    },
+    defaultValues: { city: "Antalya" },
   });
 
-  const packages = [
-    {
-      name: "Mekan Ritmi",
-      description: "Kafe, restoran ve oteller icin haftalik taze cicek rotasi.",
-      details: "Resepsiyon, masa ve vitrin icin 12-24 arasi duzenli aranjman.",
-    },
-    {
-      name: "Etkinlik Gunu",
-      description: "Nisan, dugun, davet ve lansman gunleri icin sahne ve masa setleri.",
-      details: "Alan kesfi, renk paleti ve teslimat saati birlikte planlanir.",
-    },
-    {
-      name: "Kurumsal Hediye",
-      description: "Acikilis, ekip kutlamasi ve VIP gonderimler icin coklu siparis paketi.",
-      details: "Teklif, kart notu ve teslim listesi ayni panelden netlestirilir.",
-    },
-  ];
-
-  const processSteps = [
-    {
-      title: "Brief ve ihtiyac toplama",
-      description: "Mekan tipi, renk dili, adet, teslim penceresi ve butce ayni gorusmede netlesir.",
-    },
-    {
-      title: "Ornek set ve teklif",
-      description: "Urun karmasi, birim/adet maliyeti ve lojistik plani kisa surede paylasilir.",
-    },
-    {
-      title: "Hazirlama ve sahaya cikis",
-      description: "Atolye planlamasi, paketleme ve teslimat ekibi etkinlik akisina gore organize edilir.",
-    },
-  ];
-
-  const trustPoints = [
-    "Kafe, otel ve ajans akislari icin tekrar eden siparis duzeni",
-    "Teslimat saati, alan kurulumu ve son dakika adet revizyonu icin esnek operasyon",
-    "Butceyi koruyan kademeli paket yapisi ve ayni gun teyit akisi",
-  ];
-
-  const references = [
-    "Lokal kahve zinciri icin haftalik masaustu cicek yenileme",
-    "80 kisilik nisanda giris, nikah masasi ve hediye buketi koordinasyonu",
-    "Marka lansmaninda sahne onu ve VIP masa duzenlemeleri",
-  ];
-
   return (
-    <section className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[.95fr_1.05fr] lg:px-8">
-      <div className="space-y-6">
-        <div className="panel overflow-hidden p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-accent)]">
-            Toptan Teklif
-          </p>
-          <h1 className="mt-4 font-serif text-5xl text-[var(--color-ink)]">
-            Etkinlik, mekan ve kurumsal alimlar icin daha net plan, daha hizli teklif
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-[var(--color-muted)]">
-            Dugun, nisan, lansman, otel, kafe ve duzenli ofis ihtiyaclari icin adet, tarih,
-            renk dili ve butceyi birlikte planlayan operasyon akisi kuruyoruz.
-          </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            {[
-              ["24 saat", "ilk geri donus hedefi"],
-              ["3 adim", "brief, teklif, teslim"],
-              ["Esnek", "adet ve kurulum revizyonu"],
-            ].map(([value, label]) => (
-              <div key={label} className="rounded-[1.75rem] border border-white/60 bg-white/70 p-4">
-                <div className="text-2xl font-semibold text-[var(--color-ink)]">{value}</div>
-                <div className="mt-1 text-sm text-[var(--color-muted)]">{label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          {packages.map((item) => (
-            <div key={item.name} className="panel p-5">
-              <div className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-accent)]">
-                Paket
-              </div>
-              <h2 className="mt-3 text-2xl font-semibold text-[var(--color-ink)]">{item.name}</h2>
-              <p className="mt-2 text-sm leading-6 text-[var(--color-ink)]">{item.description}</p>
-              <p className="mt-3 text-sm leading-6 text-[var(--color-muted)]">{item.details}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-[1.05fr_.95fr]">
-          <div className="panel p-6">
-            <div className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-accent)]">
-              Neden Biz
-            </div>
-            <div className="mt-4 space-y-3">
-              {trustPoints.map((item) => (
-                <div
-                  key={item}
-                  className="rounded-[1.5rem] border border-[var(--color-line)] bg-white/80 px-4 py-4 text-sm leading-6 text-[var(--color-ink)]"
-                >
-                  {item}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="panel p-6">
-            <div className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-accent)]">
-              Referans Hissi
-            </div>
-            <div className="mt-4 space-y-3">
-              {references.map((item) => (
-                <div
-                  key={item}
-                  className="rounded-[1.5rem] bg-[var(--color-card)] px-4 py-4 text-sm leading-6 text-[var(--color-ink)]"
-                >
-                  {item}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="panel p-6">
-          <div className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-accent)]">
-            Surec
-          </div>
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {processSteps.map((step, index) => (
-              <div key={step.title} className="rounded-[1.75rem] bg-[var(--color-card)] p-5">
-                <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-accent)]">
-                  Adim {index + 1}
-                </div>
-                <h2 className="mt-3 text-lg font-semibold text-[var(--color-ink)]">{step.title}</h2>
-                <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+    <form
+      className="rounded-[1.75rem] border border-[#e4d8d0] bg-white p-5 shadow-[0_24px_70px_-45px_rgba(70,50,40,.35)] sm:p-8"
+      noValidate
+      onSubmit={form.handleSubmit((values) => {
+        submitWholesaleInquiry({
+          ...values,
+          quantity: Number(values.quantity),
+          budget: Number(values.budget),
+        });
+        form.reset();
+      })}
+    >
+      <div className="border-b border-[#eee3dc] pb-5">
+        <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#a52d26]">
+          {tr ? "Teklif Formu" : "Quote Form"}
+        </p>
+        <h3 className="mt-2 font-noto-serif text-3xl font-semibold text-[#352c28]">
+          {tr ? "İhtiyacınızı anlatın" : "Tell us what you need"}
+        </h3>
+        <p className="mt-2 text-sm leading-6 text-[#6e6761]">
+          {tr ? "Zorunlu alanları doldurarak talebinizi iletin." : "Complete the required fields to submit your request."}
+        </p>
       </div>
-      <form
-        className="panel grid gap-4 p-8"
-        onSubmit={form.handleSubmit((values) => {
-          submitWholesaleInquiry({
-            ...values,
-            quantity: Number(values.quantity),
-            budget: Number(values.budget),
-          });
-          form.reset();
+
+      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        {formFields.map((field) => {
+          const errorId = `${field.name}-error`;
+          const hasError = Boolean(form.formState.errors[field.name]);
+          return (
+            <label className="grid gap-2 text-sm font-bold text-[#352c28]" key={field.name}>
+              {field.label[locale]}
+              <input
+                aria-describedby={hasError ? errorId : undefined}
+                aria-invalid={hasError}
+                autoComplete={field.autoComplete}
+                className="min-h-12 rounded-xl border border-[#d9ccc3] bg-[#fffdfa] px-4 font-normal outline-none transition focus:border-[#aa2e28] focus:ring-2 focus:ring-[#aa2e28]/15"
+                min={field.type === "number" ? 1 : undefined}
+                type={field.type ?? "text"}
+                {...form.register(field.name)}
+              />
+              {hasError ? (
+                <span className="text-xs font-medium text-[#aa2e28]" id={errorId}>
+                  {tr ? "Bu alanı kontrol edin." : "Please check this field."}
+                </span>
+              ) : null}
+            </label>
+          );
         })}
+      </div>
+
+      <label className="mt-5 grid gap-2 text-sm font-bold text-[#352c28]">
+        {tr ? "Talep Ayrıntıları" : "Request Details"}
+        <textarea
+          aria-describedby={form.formState.errors.details ? "details-error" : undefined}
+          aria-invalid={Boolean(form.formState.errors.details)}
+          className="min-h-36 rounded-xl border border-[#d9ccc3] bg-[#fffdfa] px-4 py-3 font-normal outline-none transition focus:border-[#aa2e28] focus:ring-2 focus:ring-[#aa2e28]/15"
+          placeholder={tr ? "Ürün türü, kullanım alanı, renk yaklaşımı ve teslimat notları…" : "Product type, setting, color direction and delivery notes…"}
+          {...form.register("details")}
+        />
+        {form.formState.errors.details ? (
+          <span className="text-xs font-medium text-[#aa2e28]" id="details-error">
+            {tr ? "Lütfen talebinizi biraz daha ayrıntılı yazın." : "Please provide a little more detail."}
+          </span>
+        ) : null}
+      </label>
+
+      <p className="mt-5 rounded-xl border border-dashed border-[#d9ccc3] bg-[#f7f1ec] px-4 py-3 text-xs leading-6 text-[#6e6761]">
+        {tr
+          ? "Form gönderimi fiyat, stok veya teslimat garantisi değildir; talep değerlendirmesi için ön bilgidir."
+          : "Submitting this form does not guarantee price, stock or delivery; it provides initial information for review."}
+      </p>
+
+      <button
+        className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#aa2e28] px-7 text-sm font-bold text-white transition hover:bg-[#8d211d] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        disabled={form.formState.isSubmitting}
+        type="submit"
       >
-        {[
-          ["fullName", "Ad Soyad"],
-          ["companyName", "Firma Adi"],
-          ["phone", "Telefon"],
-          ["email", "E-posta"],
-          ["city", "Sehir"],
-          ["district", "Ilce"],
-          ["eventType", "Etkinlik Turu"],
-          ["eventDate", "Tarih"],
-          ["quantity", "Tahmini Adet"],
-          ["budget", "Butce"],
-        ].map(([name, label]) => (
-          <label className="grid gap-2 text-sm font-medium" key={name}>
-            {label}
-            <input
-              className="rounded-2xl border border-[var(--color-line)] bg-white px-4 py-3 outline-none"
-              type={name === "eventDate" ? "date" : name === "quantity" || name === "budget" ? "number" : "text"}
-              {...form.register(name as keyof z.infer<typeof schema>)}
-            />
-          </label>
-        ))}
-        <label className="grid gap-2 text-sm font-medium">
-          Aciklama
-          <textarea
-            className="min-h-32 rounded-2xl border border-[var(--color-line)] bg-white px-4 py-3 outline-none"
-            {...form.register("details")}
-          />
-        </label>
-        <div className="rounded-[1.5rem] border border-dashed border-[var(--color-line)] bg-[var(--color-card)] px-4 py-4 text-sm leading-6 text-[var(--color-muted)]">
-          Teklifte genelde teslim tarihi, tahmini adet, renk yonu, kurulum ihtiyaci ve butce araligi
-          yeterli olur. Sonraki adimda sizi arayip ayrintiyi netlestiririz.
-        </div>
-        <button
-          className="rounded-full bg-[var(--color-ink)] px-6 py-3 text-sm font-semibold text-white"
-          type="submit"
-        >
-          Teklif Talebi Gonder
-        </button>
-      </form>
-    </section>
+        {tr ? "Teklif Talebi Gönder" : "Submit Quote Request"}
+      </button>
+    </form>
   );
 }

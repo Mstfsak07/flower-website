@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  Building2,
   ChevronRight,
   Clock3,
   Flower2,
@@ -61,11 +62,13 @@ function HomeHeader({ count, locale }: { count: number; locale: Locale }) {
           <nav className="hidden items-center gap-7 text-[15px] font-bold text-[#59413e] xl:flex">
             <Link className="transition hover:text-[#881414]" href="/magaza">{tr ? "Mağaza" : "Shop"}</Link>
             <Link className="transition hover:text-[#881414]" href="/aranjmanlar">{tr ? "Aranjmanlar" : "Arrangements"}</Link>
+            <Link className="rounded-full bg-[#315944] px-4 py-2 text-white transition hover:bg-[#254936]" href="/toptan">{tr ? "Toptan Çiçek" : "Wholesale Flowers"}</Link>
             <Link className="transition hover:text-[#881414]" href="/hakkimizda">{tr ? "Hakkımızda" : "About"}</Link>
             <Link className="transition hover:text-[#881414]" href="/iletisim">{tr ? "İletişim" : "Contact"}</Link>
           </nav>
           <div className="flex items-center gap-1.5">
             <Link aria-label="Ara" className="grid size-10 place-items-center rounded-full text-[#59413e] transition hover:bg-[#f5efeb] hover:text-[#881414]" href="/arama"><Search className="size-[18px]" /></Link>
+            <Link className="hidden rounded-full bg-[#315944] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#254936] md:inline-flex xl:hidden" href="/toptan">{tr ? "Toptan Çiçek" : "Wholesale"}</Link>
             <Link className="hidden rounded-full border border-[#d9c7bd] bg-white px-4 py-2.5 text-xs font-extrabold text-[#7d211d] md:inline-flex" href={user ? "/hesabim" : "/giris"}>{user ? (tr ? "Hesabım" : "Account") : (tr ? "Giriş / Kayıt" : "Sign in / Register")}</Link>
             <Link aria-label={`${tr ? "Sepet" : "Cart"}, ${count}`} className="inline-flex items-center gap-2 rounded-full bg-[#881414] px-4 py-2.5 text-xs font-bold text-white" href="/sepet"><ShoppingBag className="size-[17px]" /><span>{tr ? "Sepet" : "Cart"}</span>{count > 0 ? <span className="grid size-[18px] place-items-center rounded-full bg-[#2d4233] text-[10px]">{count}</span> : null}</Link>
           </div>
@@ -162,8 +165,8 @@ export function StitchHome({ locale }: { locale: Locale }) {
 
       <footer className="border-t border-[#e8dfd5] px-4 py-8 text-center text-[#6e6259]"><div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs"><Link href="/hakkimizda">Hakkımızda</Link><Link href="/iletisim">İletişim</Link><Link href="/gizlilik-politikasi">Gizlilik</Link><Link href="/mesafeli-satis-sozlesmesi">Mesafeli Satış</Link></div><p className="mt-4 text-[10px]">© {new Date().getFullYear()} Riva Çiçekçilik. Tüm Hakları Saklıdır.</p></footer>
 
-      <nav aria-label="Mobil hızlı menü" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-[#e8dfd5] bg-[#fcf9f4]/96 px-2 pb-[max(.4rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_30px_-18px_rgba(70,50,40,.3)] backdrop-blur-xl md:hidden">
-        <a className="flex flex-col items-center gap-1 text-[9px] font-semibold text-[#881414]" href="#koleksiyon"><Flower2 className="size-[18px]" />Koleksiyon</a><Link className="flex flex-col items-center gap-1 text-[9px] text-[#59413e]" href="/arama"><Search className="size-[18px]" />Arama</Link><a className="flex flex-col items-center gap-1 text-[9px] text-[#25a956]" href={`${whatsappBase}?text=Merhaba%20Riva%20Çiçekçilik`}><MessageCircle className="size-[18px]" />WhatsApp</a><a className="flex flex-col items-center gap-1 text-[9px] text-[#59413e]" href="#iletisim"><Store className="size-[18px]" />Atölye</a>
+      <nav aria-label="Mobil hızlı menü" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-[#e8dfd5] bg-[#fcf9f4]/96 px-1 pb-[max(.4rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_30px_-18px_rgba(70,50,40,.3)] backdrop-blur-xl md:hidden">
+        <a className="flex flex-col items-center gap-1 text-[9px] font-semibold text-[#881414]" href="#koleksiyon"><Flower2 className="size-[18px]" />Koleksiyon</a><Link className="flex flex-col items-center gap-1 text-[9px] font-semibold text-[#315944]" href="/toptan"><Building2 className="size-[18px]" />Toptan</Link><Link className="flex flex-col items-center gap-1 text-[9px] text-[#59413e]" href="/arama"><Search className="size-[18px]" />Arama</Link><a className="flex flex-col items-center gap-1 text-[9px] text-[#25a956]" href={`${whatsappBase}?text=Merhaba%20Riva%20Çiçekçilik`}><MessageCircle className="size-[18px]" />WhatsApp</a><a className="flex flex-col items-center gap-1 text-[9px] text-[#59413e]" href="#iletisim"><Store className="size-[18px]" />Atölye</a>
       </nav>
     </div>
   );
