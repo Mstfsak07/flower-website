@@ -7,8 +7,6 @@ import {
   ChevronRight,
   Clock3,
   Flower2,
-  HeartHandshake,
-  Leaf,
   Mail,
   MapPin,
   MessageCircle,
@@ -24,6 +22,7 @@ import { toast } from "sonner";
 
 import { useStore } from "@/components/providers/store-provider";
 import { useAuth } from "@/components/providers/auth-provider";
+import { HomeHeroSlider } from "@/components/home/hero-slider";
 import { notoSerif as serif, plusJakartaSans as sans } from "@/lib/fonts";
 import type { Locale } from "@/lib/locale";
 
@@ -118,38 +117,7 @@ export function StitchHome({ locale }: { locale: Locale }) {
     <div className={`${sans.className} min-h-screen bg-[#fcf9f4] pb-20 text-[#221a1a] md:pb-0`}>
       <HomeHeader count={count} locale={locale} />
 
-      <section className="mx-auto max-w-[1240px] px-4 pb-10 pt-6 md:px-8 md:pb-16 md:pt-12">
-        <div className="grid overflow-hidden rounded-2xl border border-[#e8dfd5] bg-white shadow-[0_18px_60px_-34px_rgba(70,50,40,0.24)] lg:grid-cols-[1.05fr_.95fr]">
-          <div className="relative z-10 flex flex-col justify-center p-5 sm:p-8 lg:p-14">
-            <span className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#d4dfd5] bg-[#e2eae3] px-3 py-1.5 text-[11px] font-semibold text-[#2d4233]"><Leaf className="size-3.5" /> Kepez Floral Atelier</span>
-            <h1 className={`${serif.className} max-w-2xl text-[36px] font-semibold leading-[1.08] tracking-[-0.025em] text-[#881414] sm:text-5xl lg:text-[58px]`}>{tr ? <>Sevginizi <em className="font-medium">taze çiçeklerle</em> anlatın.</> : <>Say it with <em className="font-medium">fresh flowers.</em></>}</h1>
-            <p className="mt-4 max-w-xl text-[14px] leading-6 text-[#6e6259] sm:text-base sm:leading-7">{tr ? "Antalya'ya aynı gün teslimat. Kepez atölyemizde taze kesim çiçeklerle siparişinize özel hazırlanır." : "Same-day delivery across Antalya. Each order is arranged with fresh-cut flowers in our Kepez atelier."}</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <a className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 text-[13px] font-bold text-white shadow-[0_6px_20px_rgba(37,211,102,.25)] transition hover:-translate-y-0.5 hover:bg-[#20bd5a]" href={`${whatsappBase}?text=Merhaba%20Riva%20Çiçekçilik,%20sipariş%20vermek%20istiyorum.`} rel="noreferrer" target="_blank"><MessageCircle className="size-[18px]" /> {tr ? "WhatsApp ile Hızlı Sipariş" : "Quick Order on WhatsApp"}</a>
-              <a className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#e8dfd5] bg-[#f5efeb] px-6 text-[13px] font-semibold text-[#221a1a] transition hover:bg-white" href="#koleksiyon"><Flower2 className="size-[18px] text-[#8b1e19]" /> {tr ? "Çiçekleri Keşfet" : "Explore Flowers"}</a>
-            </div>
-            <div className="mt-7 grid grid-cols-3 border-t border-[#e8dfd5] pt-5 text-center text-[10px] font-semibold text-[#2d4233] sm:text-xs">
-              <span className="flex flex-col items-center gap-1.5"><Leaf className="size-4" />{tr ? "Taze Kesim" : "Fresh Cut"}</span>
-              <span className="flex flex-col items-center gap-1.5 border-x border-[#e8dfd5]"><Clock3 className="size-4" />{tr ? "Aynı Gün" : "Same Day"}</span>
-              <span className="flex flex-col items-center gap-1.5"><HeartHandshake className="size-4" />{tr ? "Zarif Not" : "Gift Note"}</span>
-            </div>
-          </div>
-          <div className="relative hidden min-h-[560px] bg-[#f5efeb] lg:block">
-            <Image alt="Riva Çiçekçilik imza gül buketi" className="object-cover" fill loading="eager" sizes="45vw" src="/stitch-pages/store-07.jpg" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
-            <div className="absolute inset-x-6 bottom-6 flex items-center gap-4 rounded-xl border border-white/60 bg-[#fcf9f4]/90 p-4 shadow-xl backdrop-blur-md">
-              <Image alt="Kaleci Romansı kırmızı gül buketi" className="size-20 rounded-lg object-cover" height={80} src="/stitch-pages/store-01.jpg" width={80} />
-              <div className="min-w-0 flex-1"><span className="rounded bg-[#c81827] px-2 py-1 text-[10px] font-bold text-white">{tr ? "Çok Satan" : "Best Seller"}</span><p className={`${serif.className} mt-2 text-xl text-[#881414]`}>{tr ? "Günün Buketi" : "Bouquet of the Day"}</p><p className="font-bold text-[#8b1e19]">₺580</p></div>
-              <Link aria-label={tr ? "Günün buketini incele" : "View bouquet of the day"} className="grid size-10 place-items-center rounded-full border border-[#e8dfd5] bg-white text-[#8b1e19]" href="/urun/kaleci-romansi-kirmizi-gul"><ArrowRight className="size-4" /></Link>
-            </div>
-          </div>
-          <div className="mx-5 mb-5 flex items-center gap-3 rounded-xl border border-[#e8dfd5] bg-[#f5efeb] p-3 lg:hidden">
-            <Image alt="Kaleci Romansı kırmızı gül buketi" className="size-16 rounded-lg object-cover" height={64} src="/stitch-pages/store-01.jpg" width={64} />
-            <div className="min-w-0 flex-1"><p className="text-[10px] text-[#6e6259]"><span className="mr-1 rounded bg-[#c81827] px-1.5 py-0.5 font-bold text-white">{tr ? "Çok Satan" : "Best Seller"}</span> {tr ? "Günün Buketi" : "Bouquet of the Day"}</p><p className={`${serif.className} mt-1 text-base text-[#881414]`}>{tr ? "Kaleci Romansı" : "Goalkeeper's Romance"}</p><p className="text-sm font-bold text-[#8b1e19]">₺580</p></div>
-            <Link aria-label={tr ? "Gül buketini incele" : "View rose bouquet"} className="grid size-9 place-items-center rounded-full border border-[#e8dfd5] bg-white text-[#8b1e19]" href="/urun/kaleci-romansi-kirmizi-gul"><ArrowRight className="size-4" /></Link>
-          </div>
-        </div>
-      </section>
+      <HomeHeroSlider locale={locale} />
 
       <section aria-labelledby="category-title" className="mx-auto max-w-[1240px] px-4 pb-10 md:px-8 md:pb-16">
         <div className="mb-4 flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#6e6259]">{tr ? "Kategoriler" : "Categories"}</p><h2 className={`${serif.className} mt-1 text-2xl text-[#881414] md:text-3xl`} id="category-title">{tr ? "Her ana özel çiçekler" : "Flowers for every moment"}</h2></div><Link className="inline-flex items-center gap-1 text-xs font-semibold text-[#881414]" href="/magaza">{tr ? "Tümünü Gör" : "View All"} <ChevronRight className="size-3.5" /></Link></div>
