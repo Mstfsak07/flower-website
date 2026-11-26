@@ -145,6 +145,26 @@ export const adminInquiryStatusSchema = z.object({
   status: z.enum(["NEW", "REVIEWING", "QUOTED", "WON", "LOST"]),
 });
 
+export const adminWholesaleProductSchema = z.object({
+  productId: z.string().min(1).max(128),
+  price: z.number().nonnegative().max(100_000_000).nullable(),
+  minimumOrderQuantity: z.number().int().positive().max(1_000_000),
+  packageQuantity: z.number().int().positive().max(1_000_000),
+  saleUnit: z.enum(["UNIT", "BUNCH", "PACK", "BOX"]),
+  isActive: z.boolean(),
+});
+
+export const adminWholesaleProductPatchSchema = adminWholesaleProductSchema
+  .omit({ productId: true })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, "En az bir alan güncellenmelidir.");
+
+export const adminWholesaleCatalogFilterSchema = z.object({
+  q: z.string().trim().max(100).optional().default(""),
+  category: z.string().trim().max(120).regex(/^[a-z0-9-]*$/).optional().default(""),
+  active: z.enum(["all", "active", "inactive"]).optional().default("all"),
+});
+
 export const adminSettingsPatchSchema = z.record(z.string(), z.string());
 
 export const couponValidationSchema = z.object({

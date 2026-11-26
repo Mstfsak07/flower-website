@@ -6,7 +6,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/types";
 
-const links = [
+const mainLinks = [
   ["/admin", "Dashboard"],
   ["/admin/siparisler", "Siparişler"],
   ["/admin/iade-talepleri", "İade Talepleri"],
@@ -15,6 +15,11 @@ const links = [
   ["/admin/kuponlar", "Kuponlar"],
   ["/admin/kullanicilar", "Kullanıcılar"],
   ["/admin/sifre", "Şifre Değiştir"],
+] as const;
+
+const wholesaleLinks = [
+  ["/admin/toptan", "Toptan Ürünler"],
+  ["/admin/toptan-talepler", "Teklif Talepleri"],
 ] as const;
 
 export function AdminShell({
@@ -44,7 +49,24 @@ export function AdminShell({
           <div className="mt-1">{displayUser?.email}</div>
         </div>
         <div className="mt-5 space-y-2">
-          {links.map(([href, label]) => (
+          {mainLinks.map(([href, label]) => (
+            <Link
+              key={href}
+              className={cn(
+                "block rounded-2xl px-4 py-3 text-sm font-medium transition",
+                currentPath === href
+                  ? "bg-[var(--color-ink)] text-white"
+                  : "bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-accent)] hover:text-white",
+              )}
+              href={href}
+            >
+              {label}
+            </Link>
+          ))}
+          <p className="px-4 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[.2em] text-[var(--color-muted)]">
+            Toptan Satış
+          </p>
+          {wholesaleLinks.map(([href, label]) => (
             <Link
               key={href}
               className={cn(

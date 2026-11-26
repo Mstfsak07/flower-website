@@ -75,6 +75,38 @@ export type WholesaleQuoteItem = {
   packageQuantity: number;
 };
 
+export type AdminWholesaleProduct = {
+  id: string;
+  productId: string;
+  productName: string;
+  productSku: string;
+  productIsActive: boolean;
+  categoryId: string;
+  categoryName: string;
+  categorySlug: string;
+  price: number | null;
+  minimumOrderQuantity: number;
+  packageQuantity: number;
+  saleUnit: WholesaleSaleUnit;
+  isActive: boolean;
+  updatedAt: string;
+};
+
+export type AdminWholesaleProductOption = {
+  id: string;
+  name: string;
+  sku: string;
+  isActive: boolean;
+  categoryId: string;
+  categoryName: string;
+};
+
+export type AdminWholesaleCatalogData = {
+  listings: AdminWholesaleProduct[];
+  availableProducts: AdminWholesaleProductOption[];
+  categories: WholesaleCatalogCategory[];
+};
+
 export type ProductVariant = {
   id: string;
   name: string;
