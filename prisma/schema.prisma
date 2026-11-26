@@ -74,8 +74,24 @@ model Product {
   images              ProductImage[]
   variants            ProductVariant[]
   options             ProductOption[]
+  wholesaleListing    WholesaleProduct?
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @updatedAt
+}
+
+model WholesaleProduct {
+  id                   String            @id @default(cuid())
+  productId            String            @unique
+  product              Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  price                Decimal?          @db.Decimal(10, 2)
+  minimumOrderQuantity Int               @default(1)
+  packageQuantity      Int               @default(1)
+  saleUnit             WholesaleSaleUnit @default(UNIT)
+  isActive             Boolean           @default(false)
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  @@index([isActive])
 }
 
 model ProductImage {
@@ -250,6 +266,13 @@ enum ProductOptionType {
   TEXT
   SELECT
   BOOLEAN
+}
+
+enum WholesaleSaleUnit {
+  UNIT
+  BUNCH
+  PACK
+  BOX
 }
 
 enum OrderStatus {

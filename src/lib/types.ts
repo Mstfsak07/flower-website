@@ -35,6 +35,36 @@ export type OrderStatus =
   | "CANCELLED"
   | "REFUNDED";
 export type InquiryStatus = "NEW" | "REVIEWING" | "QUOTED" | "WON" | "LOST";
+export type WholesaleSaleUnit = "UNIT" | "BUNCH" | "PACK" | "BOX";
+export type WholesaleCatalogStatus = "ready" | "database-unconfigured" | "migration-required";
+
+export type WholesaleCatalogCategory = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+export type WholesaleCatalogItem = {
+  id: string;
+  productId: string;
+  name: string;
+  slug: string;
+  shortDescription: string;
+  sku: string;
+  imageUrl?: string;
+  imageAlt: string;
+  category: WholesaleCatalogCategory;
+  price: number | null;
+  minimumOrderQuantity: number;
+  packageQuantity: number;
+  saleUnit: WholesaleSaleUnit;
+};
+
+export type WholesaleCatalog = {
+  categories: WholesaleCatalogCategory[];
+  items: WholesaleCatalogItem[];
+  status: WholesaleCatalogStatus;
+};
 
 export type ProductVariant = {
   id: string;

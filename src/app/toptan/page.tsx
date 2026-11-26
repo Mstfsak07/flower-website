@@ -1,6 +1,24 @@
 import { WholesalePage } from "@/components/botanical/wholesale-page";
 import { getLocale } from "@/lib/i18n";
+import { getWholesaleCatalog, parseWholesaleCatalogQuery } from "@/lib/services/wholesale-catalog-service";
 
-export default async function WholesaleRoute() {
-  return <WholesalePage locale={await getLocale()} />;
+type WholesaleRouteProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function WholesaleRoute({ searchParams }: WholesaleRouteProps) {
+  const [locale, rawSearchParams] = await Promise.all([getLocale(), searchParams]);
+  const filters = parseWholesaleCatalogQuery(rawSearchParams);
+  const catalog = await getWholesaleCatalog({
+    search: filters.q,
+    categorySlug: filters.category,
+  });
+
+  return (
+    <WholesalePage
+      catalog={catalog}
+      filters={{ search: filters.q, categorySlug: filters.category }}
+      locale={locale}
+    />
+  );
 }

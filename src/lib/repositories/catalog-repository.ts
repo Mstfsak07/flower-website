@@ -2,6 +2,11 @@ import { categories, featuredProducts, getCategoryBySlug, getProductBySlug, prod
 import { env } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 
+export type WholesaleCatalogRepoFilters = {
+  search: string;
+  categorySlug: string;
+};
+
 export async function getCategoriesRepo() {
   if (env.isDemoMode) {
     return categories.filter((category) => category.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
@@ -64,4 +69,57 @@ export async function getProductBySlugRepo(slug: string) {
       options: { include: { values: true } },
     },
   });
+}
+
+export async function getWholesaleCatalogRepo(filters: WholesaleCatalogRepoFilters) {
+  if (env.isDemoMode) {
+    return { categories: [], items: [] };
+  }
+
+  const productFilter = {
+    isActive: true,
+    ...(filters.categorySlug ? { category: { slug: filters.categorySlug, isActive: true } } : {}),
+    ...(filters.search
+      ? {
+          OR: [
+            { name: { contains: filters.search, mode: "insensitive" as const } },
+            { shortDescription: { contains: filters.search, mode: "insensitive" as const } },
+            { sku: { contains: filters.search, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const [items, wholesaleCategories] = await Promise.all([
+    prisma.wholesaleProduct.findMany({
+      where: {
+        isActive: true,
+        product: { is: productFilter },
+      },
+      include: {
+        product: {
+          include: {
+            category: true,
+            images: { orderBy: { sortOrder: "asc" }, take: 1 },
+          },
+        },
+      },
+      orderBy: { updatedAt: "desc" },
+    }),
+    prisma.category.findMany({
+      where: {
+        isActive: true,
+        products: {
+          some: {
+            isActive: true,
+            wholesaleListing: { is: { isActive: true } },
+          },
+        },
+      },
+      select: { id: true, name: true, slug: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    }),
+  ]);
+
+  return { categories: wholesaleCategories, items };
 }

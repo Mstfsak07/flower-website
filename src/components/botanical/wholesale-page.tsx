@@ -9,8 +9,10 @@ import {
   MessageSquareText,
 } from "lucide-react";
 
+import { WholesaleCatalogSection } from "@/components/botanical/wholesale-catalog-section";
 import { WholesaleFormView } from "@/components/wholesale-form-view";
 import type { Locale } from "@/lib/locale";
+import type { WholesaleCatalog } from "@/lib/types";
 
 const categoryCards = [
   {
@@ -82,7 +84,13 @@ const benefitCards = [
   },
 ] as const;
 
-export function WholesalePage({ locale }: { locale: Locale }) {
+type WholesalePageProps = {
+  catalog: WholesaleCatalog;
+  filters: { search: string; categorySlug: string };
+  locale: Locale;
+};
+
+export function WholesalePage({ catalog, filters, locale }: WholesalePageProps) {
   const tr = locale === "tr";
 
   return (
@@ -171,6 +179,8 @@ export function WholesalePage({ locale }: { locale: Locale }) {
           ))}
         </div>
       </section>
+
+      <WholesaleCatalogSection catalog={catalog} filters={filters} locale={locale} />
 
       <section className="bg-[#315944] py-16 text-white lg:py-20">
         <div className="mx-auto max-w-[1240px] px-5 lg:px-8">
