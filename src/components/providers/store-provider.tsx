@@ -3,29 +3,24 @@
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
-import { seedInquiries, seedOrders } from "@/lib/data";
-import type { CartItem, Order, WholesaleInquiry } from "@/lib/types";
+import { seedOrders } from "@/lib/data";
+import type { CartItem, Order } from "@/lib/types";
 
 type StoreContextValue = {
   cart: CartItem[];
   orders: Order[];
-  inquiries: WholesaleInquiry[];
   hydrated: boolean;
   addToCart: (item: Omit<CartItem, "id">) => void;
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
   recordOrder: (order: Order) => void;
-  submitWholesaleInquiry: (
-    payload: Omit<WholesaleInquiry, "id" | "status" | "createdAt" | "updatedAt">,
-  ) => WholesaleInquiry;
 };
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 const CART_KEY = "cicekci-cart";
 const ORDER_KEY = "cicekci-orders";
-const INQUIRY_KEY = "cicekci-inquiries";
 
 function readStorage<T>(key: string, fallback: T) {
   if (typeof window === "undefined") {
@@ -47,9 +42,6 @@ function readStorage<T>(key: string, fallback: T) {
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>(() => readStorage<CartItem[]>(CART_KEY, []));
   const [orders, setOrders] = useState<Order[]>(() => readStorage<Order[]>(ORDER_KEY, seedOrders));
-  const [inquiries, setInquiries] = useState<WholesaleInquiry[]>(() =>
-    readStorage<WholesaleInquiry[]>(INQUIRY_KEY, seedInquiries),
-  );
   const hydrated = useSyncExternalStore(
     () => () => undefined,
     () => true,
@@ -64,15 +56,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem(ORDER_KEY, JSON.stringify(orders));
   }, [orders]);
 
-  useEffect(() => {
-    window.localStorage.setItem(INQUIRY_KEY, JSON.stringify(inquiries));
-  }, [inquiries]);
-
   const value = useMemo<StoreContextValue>(
     () => ({
       cart,
       orders,
-      inquiries,
       hydrated,
       addToCart(item) {
         setCart((current) => {
@@ -115,21 +102,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setCart([]);
         toast.success("Siparis olusturuldu.");
       },
-      submitWholesaleInquiry(payload) {
-        const now = new Date().toISOString();
-        const inquiry: WholesaleInquiry = {
-          ...payload,
-          id: crypto.randomUUID(),
-          status: "NEW",
-          createdAt: now,
-          updatedAt: now,
-        };
-        setInquiries((current) => [inquiry, ...current]);
-        toast.success("Toptan talebiniz alindi.");
-        return inquiry;
-      },
     }),
-    [cart, hydrated, inquiries, orders],
+    [cart, hydrated, orders],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

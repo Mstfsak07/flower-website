@@ -1,20 +1,49 @@
 import { NextResponse } from "next/server";
 
-import { createWholesaleInquiryRepo } from "@/lib/repositories/admin-repository";
 import { wholesaleInquirySchema } from "@/lib/schemas";
 import { notifyWholesaleInquiryCreated } from "@/lib/services/notification-service";
+import {
+  createValidatedWholesaleInquiry,
+  WholesaleInquiryError,
+} from "@/lib/services/wholesale-inquiry-service";
 
 export async function POST(request: Request) {
-  const body = await request.json();
-  const parsed = wholesaleInquirySchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ errors: parsed.error.flatten() }, { status: 400 });
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Geçersiz istek gövdesi.", code: "INVALID_JSON" },
+      { status: 400 },
+    );
   }
 
-  const inquiry = await createWholesaleInquiryRepo(parsed.data);
+  const parsed = wholesaleInquirySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Form alanlarını kontrol edin.", errors: parsed.error.flatten() },
+      { status: 400 },
+    );
+  }
 
-  // Notify admin (best-effort)
-  notifyWholesaleInquiryCreated(inquiry).catch(() => undefined);
+  try {
+    const inquiry = await createValidatedWholesaleInquiry(parsed.data);
 
-  return NextResponse.json({ ok: true, inquiry }, { status: 201 });
+    // Notification failure must not invalidate a successfully persisted inquiry.
+    notifyWholesaleInquiryCreated(inquiry).catch(() => undefined);
+
+    return NextResponse.json({ ok: true, inquiry }, { status: 201 });
+  } catch (error) {
+    if (error instanceof WholesaleInquiryError) {
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        { status: error.status },
+      );
+    }
+
+    return NextResponse.json(
+      { error: "Teklif talebi şu anda kaydedilemedi.", code: "INQUIRY_CREATE_FAILED" },
+      { status: 500 },
+    );
+  }
 }

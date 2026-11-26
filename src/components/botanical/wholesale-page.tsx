@@ -10,8 +10,11 @@ import {
 } from "lucide-react";
 
 import { WholesaleCatalogSection } from "@/components/botanical/wholesale-catalog-section";
+import { WholesaleQuoteList } from "@/components/botanical/wholesale-quote-list";
+import { WholesaleQuoteProvider } from "@/components/providers/wholesale-quote-provider";
 import { WholesaleFormView } from "@/components/wholesale-form-view";
 import type { Locale } from "@/lib/locale";
+import { getWhatsAppNumber } from "@/lib/site-config";
 import type { WholesaleCatalog } from "@/lib/types";
 
 const categoryCards = [
@@ -94,7 +97,8 @@ export function WholesalePage({ catalog, filters, locale }: WholesalePageProps) 
   const tr = locale === "tr";
 
   return (
-    <div className="overflow-hidden bg-[#fcf9f4] text-[#221a1a]">
+    <WholesaleQuoteProvider whatsappNumber={getWhatsAppNumber()}>
+      <div className="overflow-hidden bg-[#fcf9f4] text-[#221a1a]">
       <section className="mx-auto max-w-[1240px] px-5 py-10 lg:px-8 lg:py-16">
         <div className="grid overflow-hidden rounded-[2rem] border border-[#e8dfd5] bg-white shadow-[0_24px_70px_-42px_rgba(70,50,40,.28)] lg:min-h-[590px] lg:grid-cols-[.95fr_1.05fr]">
           <div className="relative z-10 flex flex-col justify-center px-6 py-10 sm:px-10 lg:px-14 lg:py-14">
@@ -239,8 +243,12 @@ export function WholesalePage({ catalog, filters, locale }: WholesalePageProps) 
             ))}
           </ol>
         </div>
-        <WholesaleFormView locale={locale} />
+        <div className="space-y-5">
+          <WholesaleQuoteList locale={locale} />
+          <WholesaleFormView locale={locale} />
+        </div>
       </section>
-    </div>
+      </div>
+    </WholesaleQuoteProvider>
   );
 }

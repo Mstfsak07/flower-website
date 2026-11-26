@@ -7,6 +7,7 @@ export const siteConfig = {
   address: "Sütçüler Cd. No: 19, Kepez/Antalya",
   email: "muhammet@rivacicekantalya.com",
   phone: "+90 531 644 28 80",
+  whatsapp: "+90 531 644 28 80",
   kepAddress: "{{kep_address}}",
   supportHours: "08.00–20.00",
   websiteUrl: "{{website_url}}",
@@ -58,6 +59,10 @@ export function getBrandName() {
 
 export function getContactEmail() {
   return getSiteConfigValue("email", getSiteConfigValue("refundEmail", "destek@example.com"));
+}
+
+export function getWhatsAppNumber() {
+  return getSiteConfigValue("whatsapp", getSiteConfigValue("phone", ""));
 }
 
 export function getRefundEmail() {

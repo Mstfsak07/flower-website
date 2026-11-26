@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FilterX, Flower2, Package, Search } from "lucide-react";
 
+import { WholesaleProductQuoteControls } from "@/components/botanical/wholesale-product-quote-controls";
 import type { Locale } from "@/lib/locale";
 import type { WholesaleCatalog, WholesaleSaleUnit } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
@@ -116,17 +117,15 @@ export function WholesaleCatalogSection({ catalog, filters, locale }: WholesaleC
                       <dd className="mt-1 font-bold text-[#352c28]">{item.packageQuantity}</dd>
                     </div>
                   </dl>
-                  <div className="mt-5 flex items-center justify-between gap-4">
+                  <div className="mt-5">
                     <div>
                       <p className="font-noto-serif text-xl font-semibold text-[#7d211d]">
                         {item.price === null ? (tr ? "Fiyat İçin Teklif Al" : "Request a Price Quote") : formatPrice(item.price)}
                       </p>
                       {item.price !== null ? <p className="mt-1 text-xs text-[#7e736d]">/ {saleUnitLabels[item.saleUnit][locale]}</p> : null}
                     </div>
-                    <a className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full bg-[#aa2e28] px-4 text-xs font-bold text-white transition hover:bg-[#8d211d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#aa2e28] focus-visible:ring-offset-2" href="#teklif">
-                      {tr ? "Teklif Al" : "Get a Quote"}
-                    </a>
                   </div>
+                  <WholesaleProductQuoteControls locale={locale} product={item} />
                 </div>
               </article>
             ))}

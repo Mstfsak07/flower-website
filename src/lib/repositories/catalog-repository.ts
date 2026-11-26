@@ -123,3 +123,24 @@ export async function getWholesaleCatalogRepo(filters: WholesaleCatalogRepoFilte
 
   return { categories: wholesaleCategories, items };
 }
+
+export async function getActiveWholesaleQuoteItemsRepo(wholesaleProductIds: string[]) {
+  if (env.isDemoMode || wholesaleProductIds.length === 0) {
+    return [];
+  }
+
+  return prisma.wholesaleProduct.findMany({
+    where: {
+      id: { in: wholesaleProductIds },
+      isActive: true,
+      product: { is: { isActive: true } },
+    },
+    select: {
+      id: true,
+      minimumOrderQuantity: true,
+      packageQuantity: true,
+      saleUnit: true,
+      product: { select: { name: true } },
+    },
+  });
+}

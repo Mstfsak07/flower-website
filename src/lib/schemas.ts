@@ -170,19 +170,39 @@ export const checkoutValidationSchema = z.object({
   couponCode: z.string().max(64).optional(),
 });
 
-export const wholesaleInquirySchema = z.object({
-  fullName: z.string().min(2),
-  companyName: z.string().optional(),
-  phone: z.string().min(10),
-  email: z.string().email(),
-  city: z.string().min(2),
-  district: z.string().min(2),
-  eventType: z.string().min(2),
-  eventDate: z.string().min(1),
-  quantity: z.number().int().positive(),
-  budget: z.number().positive(),
-  details: z.string().min(10),
+const wholesaleQuoteItemSchema = z.object({
+  wholesaleProductId: z.string().min(1).max(128),
+  quantity: z.number().int().positive().max(1_000_000),
 });
+
+export const wholesaleInquirySchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(128),
+    companyName: z.string().trim().max(128).optional(),
+    phone: z.string().trim().min(10).max(24),
+    email: z.string().trim().email().max(254),
+    city: z.string().trim().min(2).max(64),
+    district: z.string().trim().min(2).max(64),
+    eventType: z.string().trim().min(2).max(128),
+    eventDate: z.iso.date(),
+    quantity: z.number().int().positive().max(1_000_000),
+    budget: z.number().positive().max(100_000_000),
+    details: z.string().trim().min(10).max(4_000),
+    items: z.array(wholesaleQuoteItemSchema).max(50).optional().default([]),
+  })
+  .superRefine((value, context) => {
+    const ids = new Set<string>();
+    value.items.forEach((item, index) => {
+      if (ids.has(item.wholesaleProductId)) {
+        context.addIssue({
+          code: "custom",
+          message: "Teklif listesinde aynı ürün birden fazla kez bulunamaz.",
+          path: ["items", index, "wholesaleProductId"],
+        });
+      }
+      ids.add(item.wholesaleProductId);
+    });
+  });
 
 export const cartItemSchema = z.object({
   productId: z.string().min(1),

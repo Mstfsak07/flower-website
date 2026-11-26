@@ -66,6 +66,15 @@ export type WholesaleCatalog = {
   status: WholesaleCatalogStatus;
 };
 
+export type WholesaleQuoteItem = {
+  wholesaleProductId: string;
+  productName: string;
+  saleUnit: WholesaleSaleUnit;
+  quantity: number;
+  minimumOrderQuantity: number;
+  packageQuantity: number;
+};
+
 export type ProductVariant = {
   id: string;
   name: string;
