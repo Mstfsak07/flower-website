@@ -1,1 +1,5 @@
-export { default } from "../hakkimizda/page";
+import { permanentRedirect } from "next/navigation";
+
+export default function Page() {
+  permanentRedirect("/hakkimizda");
+}

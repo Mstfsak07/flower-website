@@ -1,7 +1,7 @@
 import { storefront } from "@/lib/live-flowers";
 import type { MetadataRoute } from "next";
 
-import { categories, contentPages, routeMap } from "@/lib/data";
+import { categories, contentPages } from "@/lib/data";
 import { legalLinks } from "@/lib/site-config";
 import { toAbsoluteUrl } from "@/lib/site-url";
 
@@ -10,7 +10,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await storefront();
   const uniqueRoutes = Array.from(
     new Set([
-      ...routeMap.filter(route => !route.includes("[slug]")),
+      "/",
+      "/hakkimizda",
+      "/iletisim",
+      "/toptan",
+      "/sss",
       "/magaza",
       "/aranjmanlar",
       ...legalLinks.map((link) => link.href),
@@ -19,11 +23,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   const routes = uniqueRoutes.map((route) => ({
-    url: toAbsoluteUrl(route.replace("[slug]", "buketler")),
+    url: toAbsoluteUrl(route),
     lastModified: new Date(),
   }));
 
-  const categoryRoutes = categories.map((category) => ({
+  const categoryRoutes = categories.filter(category => products.some(product => product.catalogTags?.includes(category.slug) || product.categoryId === category.id)).map((category) => ({
     url: toAbsoluteUrl(`/kategori/${category.slug}`),
     lastModified: new Date(),
   }));

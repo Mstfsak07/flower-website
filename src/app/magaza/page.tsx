@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { storefront } from "@/lib/live-flowers";
 import { StorefrontPage } from "@/components/botanical/catalog";
 import { getLocale } from "@/lib/i18n";
+
+export const metadata: Metadata = { title: "Çiçek Mağazası | Riva Çiçekçilik" };
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const {q} = await searchParams;

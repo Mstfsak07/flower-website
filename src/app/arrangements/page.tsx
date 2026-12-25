@@ -1,1 +1,5 @@
-export { default } from "../aranjmanlar/page";
+import { permanentRedirect } from "next/navigation";
+
+export default function Page() {
+  permanentRedirect("/aranjmanlar");
+}
