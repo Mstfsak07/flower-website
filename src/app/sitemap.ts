@@ -7,7 +7,9 @@ import { toAbsoluteUrl } from "@/lib/site-url";
 export default function sitemap(): MetadataRoute.Sitemap {
   const uniqueRoutes = Array.from(
     new Set([
-      ...routeMap,
+      ...routeMap.filter(route => !route.includes("[slug]")),
+      "/magaza",
+      "/aranjmanlar",
       ...legalLinks.map((link) => link.href),
       "/teslimat-ve-iade",
     ]),

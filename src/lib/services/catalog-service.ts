@@ -38,6 +38,8 @@ function toNumber(value: number | string | { toString(): string } | null | undef
 }
 
 async function getProductById(productId: string): Promise<Product | null> {
+  const listed = products.find(item => item.id === productId && item.isActive);
+  if (!listed || listed.basePrice <= 0) return null;
   if (env.isDemoMode) {
     return products.find((product) => product.id === productId && product.isActive) ?? null;
   }

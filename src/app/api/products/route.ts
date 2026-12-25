@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { getProductsByCategory } from "@/lib/data";
 import { listProducts } from "@/lib/services/catalog-service";
 
 function normalize(value: string) {
@@ -15,7 +16,7 @@ export async function GET(request: Request) {
   const minPrice = Number(url.searchParams.get("minPrice") ?? "");
   const maxPrice = Number(url.searchParams.get("maxPrice") ?? "");
 
-  const products = await listProducts();
+  const products = categoryId ? getProductsByCategory(categoryId.replace(/^cat-/, "")) : await listProducts();
   const filtered = products.filter((product) => {
     if (q) {
       const haystack = `${product.name} ${product.shortDescription} ${product.description} ${(product.badges ?? []).join(" ")}`;
@@ -28,9 +29,7 @@ export async function GET(request: Request) {
       return false;
     }
 
-    if (categoryId && product.categoryId !== categoryId) {
-      return false;
-    }
+    if (product.basePrice <= 0 && (url.searchParams.has("minPrice") || url.searchParams.has("maxPrice"))) return false;
 
     if (sameDay && !(product.badges?.includes("Ayni Gun") ?? false)) {
       return false;
