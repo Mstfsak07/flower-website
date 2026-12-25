@@ -8,7 +8,10 @@ export const contactSchema = z.object({
 });
 
 export const authLoginSchema = z.object({
-  email: z.string().email().max(254).trim().toLowerCase(),
+  email: z.string().trim().toLowerCase().max(254).pipe(z.union([
+    z.email(),
+    z.literal("muhammetdemirel@riva"),
+  ])),
   password: z.string().min(6).max(128),
   redirectTo: z.string().max(256).optional(),
 });
