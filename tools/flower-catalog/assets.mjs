@@ -1,10 +1,21 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import sharp from "sharp";
 
 const rows = JSON.parse(await readFile(new URL("./sources.json", import.meta.url), "utf8"));
-const dest = new URL("../../public/riva-catalog/", import.meta.url);
+const dest = new URL("../../public/riva-catalog/hd/", import.meta.url);
 await mkdir(dest, { recursive: true });
-const failures = [];
+const results = [];
 let index = 0;
+
+async function download(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000), redirect: "error" });
+  if (!res.ok) throw Error("HTTP " + res.status);
+  const bytes = Buffer.from(await res.arrayBuffer());
+  if (bytes.length < 1500 || bytes.length > 16000000) throw Error("Invalid file length");
+  const { width, height, format } = await sharp(bytes).metadata();
+  if (!["jpeg", "png", "webp"].includes(format) || !width || !height) throw Error("Invalid image");
+  return { bytes, width, height, edge: Math.min(width, height) };
+}
 
 async function worker() {
   while (index < rows.length) {
@@ -12,25 +23,36 @@ async function worker() {
     const url = new URL(images[0]);
     if (!/^[a-z0-9]+$/.test(code) || url.origin !== "https://cdn03.ciceksepeti.com" ||
         !url.pathname.startsWith("/cicek/" + code + "-") || !/\.(png|jpg)$/i.test(url.pathname)) {
-      throw new Error("Invalid catalog asset " + code);
+      throw Error("Invalid catalog asset " + code);
     }
-    try {
-      const res = await fetch(url, {signal: AbortSignal.timeout(12000), redirect: "error"});
-      if (!res.ok) throw Error("HTTP " + res.status);
-      const bytes = Buffer.from(await res.arrayBuffer());
-      const png = bytes.subarray(0,8).toString("hex") === "89504e470d0a1a0a";
-      const jpeg = bytes.subarray(0,3).toString("hex") === "ffd8ff";
-      if (!(png || jpeg) || bytes.length < 1500 || bytes.length > 8000000) throw Error("Invalid image");
-      await writeFile(new URL(code + "." + url.pathname.split(".").pop(), dest), bytes);
-    } catch (error) {
-      console.warn(code, error.message);
-      failures.push(code);
+    let best;
+    for (const size of ["XL", "L", "M", "S"]) {
+      try {
+        const candidate = await download(url.href.replace("/S/", "/" + size + "/"));
+        if (!best || candidate.edge > best.edge) best = { ...candidate, size };
+        if (best.edge >= 960 || (size !== "XL" && best.edge >= 720)) break;
+      } catch (error) {
+        console.warn(code, size, error.message);
+      }
     }
+    if (!best) {
+      console.warn("Missing image:", code);
+      continue;
+    }
+    const file = code + "." + url.pathname.split(".").pop();
+    await writeFile(new URL(file, dest), best.bytes);
+    results.push({code, size: best.size, width: best.width, height: best.height});
   }
 }
 
 await Promise.all([worker(), worker(), worker()]);
-console.log("Catalog images:", rows.length - failures.length, "/", rows.length);
-if (failures.length && process.env.VERCEL_GIT_COMMIT_REF === "catalog/ciceksepeti-import") {
-  throw Error("Missing catalog assets: " + failures.join(", "));
+results.sort((a, b) => a.code.localeCompare(b.code));
+await writeFile(new URL("dimensions.json", dest), JSON.stringify(results));
+const hd = results.filter(row => Math.min(row.width, row.height) >= 720);
+console.log("Catalog HD:", hd.length, "/", rows.length);
+if (hd.length !== rows.length) {
+  console.warn("Below 720px:", results.filter(row => Math.min(row.width, row.height) < 720));
+  if (process.env.VERCEL_GIT_COMMIT_REF === "catalog/hd-flower-cards") {
+    throw Error("Check image resolution before release");
+  }
 }

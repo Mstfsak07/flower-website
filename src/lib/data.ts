@@ -157,7 +157,7 @@ export const products: Product[] = flowers.map((row, index) => ({
   deliveryZoneIds: [...antalyaDeliveryZoneIds],
   images: [{
     id: "img-" + row.code,
-    imageUrl: `/riva-catalog/${row.code}.${row.ext}`,
+    imageUrl: `/riva-catalog/hd/${row.code}.${row.ext}`,
     altText: row.name,
     sortOrder: 1,
   }],

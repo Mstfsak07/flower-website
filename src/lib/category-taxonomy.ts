@@ -61,7 +61,7 @@ export function categoryIdForSlug(slug: string) {
 
 function categoryPhoto(slug: string) {
   const flower = flowers.find(item => item.tags.includes(slug));
-  return flower ? `/riva-catalog/${flower.code}.${flower.ext}` : undefined;
+  return flower ? `/riva-catalog/hd/${flower.code}.${flower.ext}` : undefined;
 }
 
 export function buildCategories(): Category[] {

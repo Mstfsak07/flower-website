@@ -14,11 +14,12 @@ export const money = (value: number, locale: Locale = "tr") => new Intl.NumberFo
 
 export function FlowerImage({ src, alt, sizes }: { src: string; alt: string; sizes: string }) {
   const [error, setError] = useState(0);
-  const fallback = sources.find(row => src.endsWith("/" + row.code + "." + row.images[0].split(".").pop()))?.images[0];
-  if (error > 1 || (error && !fallback)) return <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center px-3 text-center font-noto-serif text-[#7d211d]">{alt}</span>;
-  return <Image alt={alt} fill sizes={sizes} src={error && fallback ? fallback : src}
+  const source = sources.find(row => src.endsWith("/" + row.code + "." + row.images[0].split(".").pop()))?.images[0];
+  const fallback = source?.replace("/S/", error === 1 ? "/XL/" : error === 2 ? "/L/" : "/S/");
+  if (error > 3 || (error && !fallback)) return <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center px-3 text-center font-noto-serif text-[#7d211d]">{alt}</span>;
+  return <Image alt={alt} fill quality={90} sizes={sizes} src={error && fallback ? fallback : src}
     unoptimized={error > 0} referrerPolicy="no-referrer" onError={() => setError(n => n + 1)}
-    className="object-contain transition duration-500 group-hover:scale-[1.04]" />;
+    className="object-cover object-center transition-transform duration-500 motion-safe:group-hover:scale-[1.035]" />;
 }
 
 export function AskPrice({product, locale}: {product: Product; locale: Locale}) {
@@ -46,8 +47,8 @@ export function BotanicalProductCard({ product: rawProduct, large = false, local
   const product = getLocalizedProduct(rawProduct, locale);
   return <article className="group flex min-w-0 flex-col items-start">
     <Link href={`/urun/${product.slug}`} prefetch={false} className="flex w-full flex-1 flex-col">
-      <span className="relative block aspect-square overflow-hidden rounded-2xl border border-[#efe5df] bg-white sm:rounded-3xl">
-        <FlowerImage src={product.images[0].imageUrl} alt={product.name} sizes={large ? "(max-width:768px) 100vw, 33vw" : "(max-width:768px) 50vw, 25vw"} />
+      <span className="relative block aspect-[10/11] overflow-hidden rounded-2xl bg-[#f4eee8] sm:rounded-3xl">
+        <FlowerImage src={product.images[0].imageUrl} alt={product.name} sizes={large ? "(max-width:767px) 100vw, (max-width:1023px) 50vw, 480px" : "(max-width:767px) 50vw, (max-width:1023px) 34vw, 384px"} />
       </span>
       <span className="mb-1 mt-4 text-[10px] font-bold uppercase tracking-widest text-[#80584b]">{product.shortDescription}</span>
       <h3 className="font-noto-serif text-base font-bold leading-snug text-[#342d29] group-hover:text-[#922821] sm:text-lg">{product.name}</h3>

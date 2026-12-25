@@ -10,8 +10,8 @@ export function BotanicalProductDetail({ product: original, similar, locale }: {
   return <div className="mx-auto max-w-[1180px] px-5 py-10">
     <Link className="text-sm font-semibold text-[#7d211d]" href="/magaza">← {tr ? "Tüm çiçekler" : "All flowers"}</Link>
     <section className="mt-6 grid items-center gap-8 md:grid-cols-2 lg:gap-16">
-      <div className="relative aspect-square overflow-hidden rounded-3xl bg-white">
-        <FlowerImage src={product.images[0].imageUrl} alt={product.name} sizes="(max-width:768px) 100vw, 50vw"/>
+      <div className="relative aspect-[10/11] overflow-hidden rounded-3xl bg-[#f4eee8]">
+        <FlowerImage src={product.images[0].imageUrl} alt={product.name} sizes="(max-width:767px) 100vw, (max-width:1199px) 50vw, 600px"/>
       </div>
       <div>
         <p className="text-xs font-semibold uppercase tracking-widest text-[#80584b]">{product.shortDescription} · {product.sku}</p>
