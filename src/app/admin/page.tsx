@@ -1,85 +1,70 @@
 import Link from "next/link";
-
+import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
 import { readCurrentAdminUser } from "@/lib/admin-guard";
-import {
-  getAdminOrdersRepo,
-  getAdminProductsRepo,
-  getAdminUsersRepo,
-} from "@/lib/repositories/admin-repository";
-import { formatPrice } from "@/lib/utils";
+import { getAdminOrdersRepo, getAdminUsersRepo } from "@/lib/repositories/admin-repository";
+import { readCatalog } from "@/lib/live-flowers";
+import { available } from "@/lib/flower-stock";
+import { getCategoriesByGroup, getProductsByCategory } from "@/lib/data";
 
 export default async function AdminPage() {
-  const adminUser = await readCurrentAdminUser();
-  const [orders, products, users] = await Promise.all([
-    getAdminOrdersRepo(),
-    getAdminProductsRepo(),
-    getAdminUsersRepo(),
+  const user = await readCurrentAdminUser();
+  if (!user) redirect("/giris?redirect=/admin");
+  const [{items,writable},orderRows,userRows] = await Promise.all([
+    readCatalog(),getAdminOrdersRepo().catch(()=>null),getAdminUsersRepo().catch(()=>null),
   ]);
-
-  const openOrders = orders.filter((order) =>
-    ["PENDING", "PAID", "PREPARING", "OUT_FOR_DELIVERY"].includes(order.status),
-  );
-  const returnRequests = orders.filter((order) => ["CANCELLED", "REFUNDED"].includes(order.status));
-  const revenue = orders.reduce((total, order) => total + order.grandTotal, 0);
-
-  return (
-    <AdminShell
-      currentPath="/admin"
-      description="Gerçek yönetim aksiyonları: sipariş takibi, ürün ekleme, kupon oluşturma, kullanıcı listesi ve iade talepleri."
-      initialUser={adminUser}
-      title="Admin Dashboard"
-    >
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+  const orders = writable ? orderRows : null;
+  const users = writable ? userRows : null;
+  const published = items.filter(p=>p.isActive);
+  const low = published.filter(p=>available(p) && p.stockTracking && p.stockQuantity<=5);
+  const closed = published.filter(p=>!available(p));
+  const missing = published.filter(p=>!p.basePrice);
+  const categories = getCategoriesByGroup("type").map(c=>({...c,count:getProductsByCategory(c.slug,published).length}))
+    .sort((a,b)=>b.count-a.count).slice(0,6);
+  const stats = [
+    ["Yayında",published.length,"active"],["Stok kapalı",closed.length,"closed"],
+    ["Azalan stok",low.length,"low"],["Fiyatsız",missing.length,"missing"],
+    ["Arşiv",items.length-published.length,"archive"],
+  ] as const;
+  const open = orders?.filter(o=>["PENDING","PAID","PREPARING","OUT_FOR_DELIVERY"].includes(o.status));
+  const total = orders?.filter(o=>o.paymentStatus==="PAID" && !["CANCELLED","REFUNDED"].includes(o.status))
+    .reduce((sum,o)=>sum+Number(o.grandTotal),0);
+  return <AdminShell initialUser={user} currentPath="/admin" title="Genel bakış" description="Mağazanızdaki ürünleri, stok durumunu ve siparişleri takip edin.">
+    {!writable && <p role="alert" className="rounded-xl bg-amber-100 p-4">Katalog veritabanına erişilemiyor. Başlangıç listesi gösteriliyor.</p>}
+    <div className="flex flex-wrap gap-3 text-sm font-bold">
+      <Link href="/admin/urunler/yeni" className="rounded-full bg-[#a63129] px-5 py-3 text-white">+ Ürün ekle</Link>
+      <Link href="/admin/urunler" className="rounded-full border border-stone-300 bg-white px-5 py-3">Stokları yönet</Link>
+    </div>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      {stats.map(([label,n,key])=><Link key={key} href={"/admin/urunler?durum="+key} className="rounded-2xl border border-black/5 bg-white p-5 hover:border-emerald-700">
+        <span className="text-sm text-stone-600">{label}</span><strong className="mt-2 block text-3xl tabular-nums">{n}</strong>
+      </Link>)}
+    </div>
+    <div className="grid gap-5 xl:grid-cols-2">
+      <section className="rounded-3xl bg-white p-6"><h2 className="font-noto-serif text-xl font-bold">Stok takibi</h2>
+        <p className="mb-3 mt-1 text-xs text-stone-500">Kapalı ürünler ve son 5 adedi kalanlar</p>
+        {![...closed,...low].length && <p className="my-6 rounded-xl bg-emerald-50 p-4 text-sm">Stok uyarısı yok.</p>}
+        {[...closed,...low].slice(0,6).map(p=><Link key={p.id} href={"/admin/urunler/"+p.id} className="flex justify-between gap-4 border-b border-stone-100 py-3 text-sm">
+          <span>{p.name}</span><b className="shrink-0 text-[#a63129]">{available(p)? p.stockQuantity+" adet":"Kapalı"}</b>
+        </Link>)}
+        <Link href="/admin/urunler" className="mt-4 inline-block text-sm font-bold text-green-900">Tüm ürünler →</Link>
+      </section>
+      <section className="rounded-3xl bg-white p-6"><h2 className="font-noto-serif text-xl font-bold">Kategori dağılımı</h2>
+        {categories.map(c=><div key={c.slug} className="mt-4">
+          <div className="mb-1 flex justify-between text-sm"><span>{c.name}</span><b>{c.count}</b></div>
+          <div className="h-2 rounded bg-stone-100"><div className="h-full rounded bg-[#397359]" style={{width:(c.count/Math.max(published.length,1)*100)+"%"}}/></div>
+        </div>)}
+      </section>
+    </div>
+    <section className="rounded-3xl bg-[#174534] p-6 text-white">
+      <h2 className="font-noto-serif text-xl font-bold">Site siparişleri</h2>
+      <p className="mt-1 text-xs text-emerald-100">WhatsApp görüşmeleri otomatik olarak siparişlere eklenmez.</p>
+      <div className="mt-5 grid grid-cols-2 gap-5 md:grid-cols-4">
         {[
-          ["Sipariş", String(orders.length)],
-          ["Açık Sipariş", String(openOrders.length)],
-          ["İade / İptal", String(returnRequests.length)],
-          ["Ürün", String(products.length)],
-          ["Kullanıcı", String(users.length)],
-        ].map(([label, value]) => (
-          <div key={label} className="panel p-5">
-            <div className="text-sm text-[var(--color-muted)]">{label}</div>
-            <div className="mt-3 text-3xl font-semibold text-[var(--color-ink)]">{value}</div>
-          </div>
-        ))}
+          ["Sipariş",orders?.length,"siparisler"],["Açık sipariş",open?.length,"siparisler"],["Kullanıcı",users?.length,"kullanicilar"],
+          ["Tahsilat",total?.toLocaleString("tr-TR",{style:"currency",currency:"TRY"}),"siparisler"],
+        ].map(([label,value,href])=><Link key={label} href={"/admin/"+href} className="text-sm">{label}<strong className="mt-1 block text-xl">{value ?? "—"}</strong></Link>)}
       </div>
-
-      <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-        <div className="panel p-6">
-          <h2 className="font-serif text-3xl text-[var(--color-ink)]">Hızlı işlemler</h2>
-          <p className="mt-2 text-sm leading-7 text-[var(--color-muted)]">
-            Çalışmayan vitrin/config kısayolları kaldırıldı. Bu bölüm yalnızca gerçek sayfalara gider.
-          </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            {[
-              ["/admin/urunler/yeni", "Yeni ürün ekle", "Ürün adı, fiyat, stok, kategori ve görsel gir."],
-              ["/admin/siparisler", "Siparişleri gör", "Gerçek sipariş yoksa liste boş ve sayaç 0 kalır."],
-              ["/admin/iade-talepleri", "İade talepleri", "İptal veya iade durumundaki siparişleri takip et."],
-              ["/admin/kuponlar", "Kupon oluştur", "İndirim kodu ekle ve mevcut kuponları gör."],
-              ["/admin/kullanicilar", "Kullanıcıları gör", "Kayıtlı müşteri ve admin hesaplarını listele."],
-              ["/admin/sifre", "Şifre değiştir", "Admin hesabı şifresi için yönlendirme ve notlar."],
-            ].map(([href, title, description]) => (
-              <Link
-                className="rounded-[1.5rem] border border-[var(--color-line)] bg-white/80 p-4 transition hover:-translate-y-0.5 hover:border-[var(--color-accent)]"
-                href={href}
-                key={href}
-              >
-                <div className="font-semibold text-[var(--color-ink)]">{title}</div>
-                <p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">{description}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <aside className="panel h-fit p-6">
-          <div className="text-sm text-[var(--color-muted)]">Toplam ciro</div>
-          <div className="mt-2 text-3xl font-semibold text-[var(--color-ink)]">{formatPrice(revenue)}</div>
-          <p className="mt-4 text-sm leading-7 text-[var(--color-muted)]">
-            Sipariş oluşmadığı sürece ciro ve sipariş sayaçları 0 görünür. Demo siparişler dashboard’dan kaldırıldı.
-          </p>
-        </aside>
-      </div>
-    </AdminShell>
-  );
+    </section>
+  </AdminShell>;
 }

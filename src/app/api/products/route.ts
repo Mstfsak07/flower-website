@@ -1,7 +1,8 @@
+import { storefront } from "@/lib/live-flowers";
 import { NextResponse } from "next/server";
 
 import { getProductsByCategory } from "@/lib/data";
-import { listProducts } from "@/lib/services/catalog-service";
+
 
 function normalize(value: string) {
   return value.trim().toLocaleLowerCase("tr-TR");
@@ -16,7 +17,8 @@ export async function GET(request: Request) {
   const minPrice = Number(url.searchParams.get("minPrice") ?? "");
   const maxPrice = Number(url.searchParams.get("maxPrice") ?? "");
 
-  const products = categoryId ? getProductsByCategory(categoryId.replace(/^cat-/, "")) : await listProducts();
+  const all = await storefront();
+  const products = categoryId ? getProductsByCategory(categoryId.replace(/^cat-/, ""), all) : all;
   const filtered = products.filter((product) => {
     if (q) {
       const haystack = `${product.name} ${product.shortDescription} ${product.description} ${(product.badges ?? []).join(" ")}`;

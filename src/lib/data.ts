@@ -127,13 +127,13 @@ const flowerBySlug = new Map(flowers.map(row => [row.slug, row]));
 
 export function getLocalizedProduct(product: Product, locale: Locale): Product {
   const row = flowerBySlug.get(product.slug);
-  if (!row || locale === "tr") return product;
+  if (locale === "tr" || (!row && !product.nameEn)) return product;
   return {
     ...product,
-    name: row.en,
-    shortDescription: categoryTranslationsEn[row.tags[0]].name,
+    name: product.nameEn || row?.en || product.name,
+    shortDescription: categoryTranslationsEn[product.categoryId.slice(4)]?.name ?? product.shortDescription,
     description: "Confirm the price, flower availability and delivery time in Antalya with us on WhatsApp.",
-    images: product.images.map(image => ({ ...image, altText: row.en })),
+    images: product.images.map(image => ({ ...image, altText: product.nameEn || row?.en || product.name })),
   };
 }
 
@@ -141,6 +141,8 @@ export function getLocalizedProduct(product: Product, locale: Locale): Product {
 export const products: Product[] = flowers.map((row, index) => ({
   id: "riva-" + row.code,
   sku: "RV-" + row.code.toUpperCase(),
+  nameEn: row.en,
+  catalogTags: row.tags,
   slug: row.slug,
   name: row.name,
   shortDescription: categories.find(c => c.slug === row.tags[0])?.name ?? "",
@@ -473,13 +475,13 @@ export function getProductBySlug(slug: string) {
   return products.find((product) => product.slug === slug);
 }
 
-export function getProductsByCategory(slug: string) {
+export function getProductsByCategory(slug: string, items: Product[] = products) {
   const category = getCategoryBySlug(slug);
   if (!category) {
     return [];
   }
 
-  return products.filter(product => flowerBySlug.get(product.slug)?.tags.includes(slug));
+  return items.filter(product => product.catalogTags?.includes(slug) || product.categoryId === category.id);
 }
 
 export function getCategoriesByGroup(group: Category["group"]) {

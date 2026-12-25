@@ -1,3 +1,4 @@
+import { storefront } from "@/lib/live-flowers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -70,7 +71,7 @@ export default async function CategoryPage({
 
   const t = copy[locale];
   const localized = getLocalizedCategory(category, locale);
-  const categoryProducts = getProductsByCategory(slug);
+  const categoryProducts = getProductsByCategory(slug, await storefront());
   const groups = [
     { title: t.types, items: getCategoriesByGroup("type") },
     { title: t.occasions, items: getCategoriesByGroup("occasion") },

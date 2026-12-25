@@ -1,10 +1,13 @@
+import { storefront } from "@/lib/live-flowers";
 import type { MetadataRoute } from "next";
 
-import { categories, contentPages, products, routeMap } from "@/lib/data";
+import { categories, contentPages, routeMap } from "@/lib/data";
 import { legalLinks } from "@/lib/site-config";
 import { toAbsoluteUrl } from "@/lib/site-url";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await storefront();
   const uniqueRoutes = Array.from(
     new Set([
       ...routeMap.filter(route => !route.includes("[slug]")),

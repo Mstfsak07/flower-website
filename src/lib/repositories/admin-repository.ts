@@ -1068,7 +1068,7 @@ export async function createWholesaleInquiryRepo(input: {
 export async function getAdminSettingsRepo() {
   if (env.isDemoMode) return siteSettings;
 
-  const entries = await prisma.siteSetting.findMany();
+  const entries = await prisma.siteSetting.findMany({ where: { NOT: { key: { startsWith: "riva:" } } } });
   return Object.fromEntries(entries.map((entry) => [entry.key, entry.value]));
 }
 

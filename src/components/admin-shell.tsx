@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { AuthUser } from "@/lib/types";
 
 const mainLinks = [
-  ["/admin", "Dashboard"],
+  ["/admin", "Genel bakış"],
   ["/admin/siparisler", "Siparişler"],
   ["/admin/iade-talepleri", "İade Talepleri"],
   ["/admin/urunler", "Ürünler"],
@@ -38,81 +38,28 @@ export function AdminShell({
   const { loading, logout, user } = useAuth();
   const displayUser = loading ? (initialUser ?? null) : (user ?? initialUser ?? null);
 
-  return (
-    <section className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pb-12 pt-32 sm:px-6 lg:flex-row lg:px-8">
-      <aside className="w-full rounded-[2rem] border border-white/70 bg-white p-5 shadow-[0_24px_70px_-45px_rgba(71,46,56,.35)] lg:w-72 lg:self-start">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-accent)]">
-          Admin Panel
-        </p>
-        <div className="mt-4 rounded-[1.25rem] bg-[var(--color-card)] px-4 py-3 text-sm text-[var(--color-muted)]">
-          <div className="font-semibold text-[var(--color-ink)]">{displayUser?.name ?? "Yönetici"}</div>
-          <div className="mt-1">{displayUser?.email}</div>
+  return <div className="min-h-screen bg-[#f6f5f1] text-[#23332b]">
+    <header className="border-b border-white/15 bg-[#173d30] text-white">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-5 py-4 lg:px-8">
+        <Link href="/admin" className="font-noto-serif text-xl font-semibold">Riva Çiçekçilik</Link>
+        <div className="flex items-center gap-4 text-xs font-semibold">
+          <span className="hidden text-emerald-100 sm:inline">{displayUser?.name ?? "Yönetici"}</span>
+          <Link href="/magaza" className="hover:underline">Mağaza ↗</Link>
+          <button type="button" className="rounded-full border border-white/30 px-4 py-2" onClick={()=>void logout()}>Çıkış</button>
         </div>
-        <div className="mt-5 space-y-2">
-          {mainLinks.map(([href, label]) => (
-            <Link
-              key={href}
-              className={cn(
-                "block rounded-2xl px-4 py-3 text-sm font-medium transition",
-                currentPath === href
-                  ? "bg-[var(--color-ink)] text-white"
-                  : "bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-accent)] hover:text-white",
-              )}
-              href={href}
-            >
-              {label}
-            </Link>
-          ))}
-          <p className="px-4 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[.2em] text-[var(--color-muted)]">
-            Toptan Satış
-          </p>
-          {wholesaleLinks.map(([href, label]) => (
-            <Link
-              key={href}
-              className={cn(
-                "block rounded-2xl px-4 py-3 text-sm font-medium transition",
-                currentPath === href
-                  ? "bg-[var(--color-ink)] text-white"
-                  : "bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-accent)] hover:text-white",
-              )}
-              href={href}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
-        <button
-          className="mt-4 w-full rounded-2xl bg-[#aa2e28] px-4 py-3 text-sm font-bold text-white shadow-[0_12px_30px_-18px_rgba(170,46,40,0.65)] transition hover:bg-[#7f231e]"
-          onClick={() => {
-            logout().catch(() => undefined);
-          }}
-          type="button"
-        >
-          Çıkış Yap
-        </button>
-      </aside>
-      <div className="min-w-0 flex-1 space-y-6">
-        <div className="rounded-[2rem] border border-white/70 bg-white p-7 shadow-[0_24px_70px_-45px_rgba(71,46,56,.35)]">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h1 className="font-serif text-4xl text-[var(--color-ink)]">{title}</h1>
-              <p className="mt-3 max-w-3xl text-base leading-7 text-[var(--color-muted)]">
-                {description}
-              </p>
-            </div>
-            <button
-              className="inline-flex shrink-0 justify-center rounded-full bg-[#aa2e28] px-5 py-3 text-sm font-bold text-white shadow-[0_12px_30px_-18px_rgba(170,46,40,0.65)] transition hover:bg-[#7f231e]"
-              onClick={() => {
-                logout().catch(() => undefined);
-              }}
-              type="button"
-            >
-              Çıkış Yap
-            </button>
-          </div>
-        </div>
-        {children}
       </div>
-    </section>
-  );
+    </header>
+    <div className="mx-auto grid max-w-[1440px] gap-5 px-4 pb-20 pt-4 sm:px-6 lg:grid-cols-[205px_minmax(0,1fr)] lg:gap-9 lg:px-8 lg:pt-9">
+      <nav aria-label="Yönetim" className="flex gap-1 overflow-x-auto pb-2 lg:sticky lg:top-5 lg:flex-col lg:self-start">
+        {[...mainLinks,...wholesaleLinks].map(([href,label])=><Link key={href} href={href} prefetch={false}
+          aria-current={currentPath===href ? "page" : undefined}
+          className={cn("shrink-0 rounded-xl px-4 py-3 text-sm font-semibold transition", currentPath===href ? "bg-[#184936] text-white":"text-stone-600 hover:bg-white")}>{label}</Link>)}
+      </nav>
+      <section className="min-w-0 space-y-6">
+        <div><h1 className="font-noto-serif text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-stone-600">{description}</p></div>
+        {children}
+      </section>
+    </div>
+  </div>;
 }

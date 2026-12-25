@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { MessageCircle, Search } from "lucide-react";
+import { available } from "@/lib/flower-stock";
 import sources from "../../../tools/flower-catalog/sources.json";
-import { getCategoriesByGroup, getLocalizedCategory, getLocalizedProduct, getProductsByCategory, products } from "@/lib/data";
+import { getCategoriesByGroup, getLocalizedCategory, getLocalizedProduct, getProductsByCategory } from "@/lib/data";
 import { displayPrice } from "@/lib/flower-prices";
 import type { Locale } from "@/lib/locale";
 import type { Product } from "@/lib/types";
@@ -18,21 +19,22 @@ export function FlowerImage({ src, alt, sizes }: { src: string; alt: string; siz
   const fallback = source?.replace("/S/", error === 1 ? "/XL/" : error === 2 ? "/L/" : "/S/");
   if (error > 3 || (error && !fallback)) return <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center px-3 text-center font-noto-serif text-[#7d211d]">{alt}</span>;
   return <Image alt={alt} fill quality={90} sizes={sizes} src={error && fallback ? fallback : src}
-    unoptimized={error > 0} referrerPolicy="no-referrer" onError={() => setError(n => n + 1)}
+    unoptimized={error > 0 || src.startsWith("/api/flower-photo/")} referrerPolicy="no-referrer" onError={() => setError(n => n + 1)}
     className="object-cover object-center transition-transform duration-500 motion-safe:group-hover:scale-[1.035]" />;
 }
 
 export function AskPrice({product, locale}: {product: Product; locale: Locale}) {
   const tr = locale === "tr";
+  if (!available(product)) return <p className="mt-3 rounded-full bg-stone-200 px-4 py-2 text-sm font-bold text-stone-700">{tr ? "Stokta yok" : "Out of stock"}</p>;
   const hasPrice = product.basePrice > 0;
   const price = displayPrice(product.basePrice, locale);
-  const label = hasPrice ? "WhatsApp" : price;
-  const text = tr
+  const label = product.availabilityUnknown ? (tr ? "Stok sor" : "Check stock") : hasPrice ? "WhatsApp" : price;
+  const text = product.availabilityUnknown ? (tr ? `Merhaba, ${product.name} (${product.sku}) stokta var mı? Güncel fiyatını öğrenebilir miyim?` : `Hello, is ${product.name} (${product.sku}) available and what is the current price?`) : tr
     ? `Merhaba, ${product.name} (${product.sku}) için ${hasPrice ? price + " fiyatını ve teslimat saatini teyit edebilir miyiz?" : "fiyat ve teslimat bilgisi alabilir miyim?"}`
     : `Hello, could you confirm ${hasPrice ? "the " + price + " price" : "the price"} and delivery options for ${product.name} (${product.sku})?`;
   return <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-2">
     {hasPrice && <div>
-      <p className="text-[11px] font-semibold text-[#73635b]">{tr ? "Referans fiyat" : "Guide price"}</p>
+      <p className="text-[11px] font-semibold text-[#73635b]">{product.confirmedPrice ? (tr ? "Fiyat" : "Price") : (tr ? "Referans fiyat" : "Guide price")}</p>
       <p className="text-lg font-extrabold tabular-nums text-[#8f2721] sm:text-xl">{price}</p>
     </div>}
     <a href={"https://wa.me/905316442880?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer"
@@ -61,13 +63,13 @@ function normalized(text: string) {
   return text.toLocaleLowerCase("tr-TR").replaceAll("ı","i").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 }
 
-export function StorefrontPage({ locale, initialQuery = "" }: { locale: Locale; initialQuery?: string }) {
+export function StorefrontPage({ products, locale, initialQuery = "" }: { products: Product[]; locale: Locale; initialQuery?: string }) {
   const tr = locale === "tr";
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState(initialQuery);
-  const filters = [["all",tr ? "Tümü" : "All"], ...getCategoriesByGroup("type").map(c => [c.slug, getLocalizedCategory(c, locale).name])];
+  const filters = [["all",tr ? "Tümü" : "All"], ...getCategoriesByGroup("type").filter(c => getProductsByCategory(c.slug, products).length).map(c => [c.slug, getLocalizedCategory(c, locale).name])];
   const terms = normalized(query.trim()).split(/\s+/);
-  const visible = (filter === "all" ? products : getProductsByCategory(filter)).filter(p => {
+  const visible = (filter === "all" ? products : getProductsByCategory(filter, products)).filter(p => {
     const haystack = normalized([p.name, getLocalizedProduct(p, "en").name, p.shortDescription, p.sku].join(" "));
     return terms.every(term => haystack.includes(term));
   });
@@ -88,8 +90,8 @@ export function StorefrontPage({ locale, initialQuery = "" }: { locale: Locale; 
   </section>;
 }
 
-export function ArrangementsPage({ locale }: { locale: Locale }) {
+export function ArrangementsPage({ products, locale }: { products: Product[]; locale: Locale }) {
   const tr = locale === "tr";
-  const items = getProductsByCategory("aranjmanlar");
+  const items = getProductsByCategory("aranjmanlar", products);
   return <div><section className="mx-auto max-w-[1240px] px-5 pb-12 pt-14 text-center lg:px-8"><p className="text-xs font-extrabold uppercase tracking-[.25em] text-[#a52d26]">{tr?"Riva imza koleksiyonu":"Riva signature collection"}</p><h1 className="mt-4 font-noto-serif text-4xl font-bold md:text-6xl">{tr?<>Her köşeye biraz <i className="font-normal text-[#a52d26]">doğa.</i></>:<>A touch of <i className="font-normal text-[#a52d26]">nature</i> in every corner.</>}</h1><p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#6e6761]">{tr?"El işçiliği seramikler, doğal kutular ve mevsimin en güzel çiçekleriyle hazırlanan atölye tasarımları.":"Atelier designs made with handcrafted ceramics, natural boxes and the finest seasonal flowers."}</p></section><section className="mx-auto grid max-w-[1240px] gap-12 px-5 md:grid-cols-2 lg:grid-cols-3 lg:px-8">{items.map(p=><BotanicalProductCard key={p.id} product={p} large locale={locale}/>)}</section><section className="mx-auto my-20 max-w-[1180px] overflow-hidden rounded-[32px] bg-[#f0dfd6] px-8 py-12 md:px-14"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#8c332d]">{tr?"Kişiye özel":"Bespoke"}</p><h2 className="mt-3 max-w-xl font-noto-serif text-3xl font-bold md:text-5xl">{tr?"Hayalinizdeki aranjmanı birlikte tasarlayalım.":"Let's design the arrangement you imagine."}</h2><a href="https://wa.me/905316442880" className="mt-7 inline-flex rounded-full bg-[#aa2e28] px-6 py-3 text-sm font-bold text-white">{tr?"WhatsApp'tan yazın":"Message us on WhatsApp"} →</a></section></div>;
 }

@@ -4,7 +4,8 @@ import { z } from "zod";
 
 import { getLocalizedProduct } from "@/lib/data";
 import { env } from "@/lib/env";
-import { listProducts } from "@/lib/services/catalog-service";
+import { storefront } from "@/lib/live-flowers";
+import { available } from "@/lib/flower-stock";
 
 const optionalTextField = z.preprocess((value) => {
   if (typeof value !== "string") {
@@ -242,8 +243,9 @@ function buildArrangement(locale: BouquetBriefInput["locale"], brief: string) {
   };
 }
 
-function buildFallbackResult(input: BouquetBriefInput): BouquetBriefResult {
-  const products = listProducts();
+async function buildFallbackResult(input: BouquetBriefInput): Promise<BouquetBriefResult> {
+  const products = (await storefront()).filter(available);
+  if (!products.length) throw new Error("Kullanılabilir ürün yok.");
   const combinedBrief = [input.brief, input.occasion, input.budget].filter(Boolean).join(" ");
   const normalizedBrief = normalize(combinedBrief);
   const toneKeywords =
@@ -365,7 +367,8 @@ function extractGeminiText(payload: unknown) {
 }
 
 async function generateWithGemini(input: BouquetBriefInput): Promise<BouquetBriefResult> {
-  const products = listProducts();
+  const products = (await storefront()).filter(available);
+  if (!products.length) throw new Error("Kullanılabilir ürün yok.");
   const catalogSummary = products
     .map((product) => {
       const localized = getLocalizedProduct(product, input.locale);
@@ -438,7 +441,8 @@ async function generateWithGemini(input: BouquetBriefInput): Promise<BouquetBrie
 }
 
 async function generateWithOpenAI(input: BouquetBriefInput): Promise<BouquetBriefResult> {
-  const products = listProducts();
+  const products = (await storefront()).filter(available);
+  if (!products.length) throw new Error("Kullanılabilir ürün yok.");
   const catalogSummary = products
     .map((product) => {
       const localized = getLocalizedProduct(product, input.locale);
@@ -523,13 +527,13 @@ export async function generateBouquetBrief(
     } catch (error) {
       if (!env.OPENAI_API_KEY) {
         const message = error instanceof Error ? error.message : "GEMINI_FAILED";
-        return { ...localizeBouquetResult(buildFallbackResult(input), input.locale), provider: "local", warning: message };
+        return { ...localizeBouquetResult(await buildFallbackResult(input), input.locale), provider: "local", warning: message };
       }
     }
   }
 
   if (!env.OPENAI_API_KEY) {
-    return { ...localizeBouquetResult(buildFallbackResult(input), input.locale), provider: "local" };
+    return { ...localizeBouquetResult(await buildFallbackResult(input), input.locale), provider: "local" };
   }
 
   try {
@@ -539,8 +543,8 @@ export async function generateBouquetBrief(
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "OPENAI_FAILED";
-    return { ...localizeBouquetResult(buildFallbackResult(input), input.locale), provider: "local", warning: message };
+    return { ...localizeBouquetResult(await buildFallbackResult(input), input.locale), provider: "local", warning: message };
   }
 
-  return { ...localizeBouquetResult(buildFallbackResult(input), input.locale), provider: "local" };
+  return { ...localizeBouquetResult(await buildFallbackResult(input), input.locale), provider: "local" };
 }
