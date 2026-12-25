@@ -1,4 +1,6 @@
 "use client";
+import { WhatsAppOrder } from "../whatsapp-order";
+import { available } from "@/lib/flower-stock";
 import { useState } from "react";
 import Link from "next/link";
 import { getLocalizedProduct } from "@/lib/data";
@@ -11,6 +13,7 @@ export function BotanicalProductDetail({ product: original, similar, locale }: {
   const [index, setIndex] = useState(0);
   const tr = locale === "tr";
   return <div className="mx-auto max-w-[1180px] px-5 py-10">
+    <WhatsAppOrder key={product.id} path={"/urun/"+product.slug} locale={locale} item={product.name+" ("+product.sku+")"} closed={!available(product)}/>
     <Link className="text-sm font-semibold text-[#7d211d]" href="/magaza">← {tr ? "Tüm çiçekler" : "All flowers"}</Link>
     <section className="mt-6 grid items-center gap-8 md:grid-cols-2 lg:gap-16">
       <div><div className="relative aspect-[10/11] overflow-hidden rounded-3xl bg-[#f4eee8]">

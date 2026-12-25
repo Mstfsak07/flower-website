@@ -28,7 +28,8 @@ async function send(command:object, body = new FormData()):Promise<Product> {
 export function Inventory({items,writable}:{items:Product[];writable:boolean}) {
   const router = useRouter();
   const params = useSearchParams();
-  const [rows,setRows] = useState(items);
+  const [changes,setChanges] = useState<Record<string, Product>>({});
+  const rows = items.map(p => (changes[p.id]?.revision ?? "") > (p.revision ?? "") ? changes[p.id] : p);
   const [filter,setFilter] = useState(filters.find(([key])=>key===params.get("durum"))?.[0] ?? "active");
   const [query,setQuery] = useState("");
   const [category,setCategory] = useState("");
@@ -48,7 +49,7 @@ export function Inventory({items,writable}:{items:Product[];writable:boolean}) {
     setPending(p.id); setMessage("");
     try {
       const updated = await send({id:p.id, revision:p.revision, action, archived:p.isActive, closed:available(p)});
-      setRows(list=>list.map(row=>row.id===p.id?updated:row));
+      setChanges(old=>({...old,[p.id]:updated}));
       setMessage(p.name + (action==="archive" ? (updated.isActive?" yayına alındı.":" arşivlendi.") : (available(updated)?" yeniden stokta.":" için stok kapatıldı.")));
       router.refresh();
     } catch(e) { setMessage(errorText(e)); }
@@ -74,7 +75,7 @@ export function Inventory({items,writable}:{items:Product[];writable:boolean}) {
       </div>
       <div className="flex w-full flex-wrap gap-2 md:w-auto">
         {writable && <Link href={"/admin/urunler/"+p.id} className={button}>Düzenle</Link>}
-        {p.isActive && <button disabled={!!pending || !writable} className={button+" text-green-900"} onClick={()=>void toggle(p,"stock")}>{pending===p.id?"Kaydediliyor…":available(p)?"Stok kapat":"Stok aç"}</button>}
+        {p.isActive && <button disabled={!!pending || !writable} className={button+" text-green-900"} onClick={()=>p.stockTracking && !p.stockQuantity ? router.push("/admin/urunler/"+p.id) : void toggle(p,"stock")}>{pending===p.id?"Kaydediliyor…":available(p)?"Stok kapat":p.stockTracking && !p.stockQuantity?"Stok ekle":"Stok aç"}</button>}
         <button disabled={!!pending || !writable} className={button+" text-red-800"} onClick={()=>void toggle(p,"archive")}>{p.isActive?"Arşivle":"Geri yükle"}</button>
       </div>
     </article>)}

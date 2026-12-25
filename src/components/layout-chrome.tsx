@@ -16,7 +16,7 @@ type LayoutChromeProps = {
 export function LayoutChrome({ currentLocale, area = "header", languageLabel }: LayoutChromeProps) {
   const pathname = usePathname();
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
-  const order = <WhatsAppOrder key={pathname+currentLocale} path={pathname} locale={currentLocale}/>;
+  const order = pathname.startsWith("/urun/") ? null : <WhatsAppOrder key={pathname+currentLocale} path={pathname} locale={currentLocale}/>;
   const hideChrome = pathname === "/";
 
   if (hideChrome) {

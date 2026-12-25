@@ -26,6 +26,6 @@ export const readCatalog = cache(async () => {
 export async function storefront() {
   const {items, writable} = await readCatalog();
   return items.filter(p => p.isActive && p.images.length > 0).map(p =>
-    writable || !process.env.DATABASE_URL ? p : {...p, stockClosed:true}
+    writable ? p : {...p, availabilityUnknown:true}
   );
 }

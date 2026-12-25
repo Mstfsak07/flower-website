@@ -10,9 +10,11 @@ import { getCategoriesByGroup, getProductsByCategory } from "@/lib/data";
 export default async function AdminPage() {
   const user = await readCurrentAdminUser();
   if (!user) redirect("/giris?redirect=/admin");
-  const [{items,writable},orders,users] = await Promise.all([
+  const [{items,writable},orderRows,userRows] = await Promise.all([
     readCatalog(),getAdminOrdersRepo().catch(()=>null),getAdminUsersRepo().catch(()=>null),
   ]);
+  const orders = writable ? orderRows : null;
+  const users = writable ? userRows : null;
   const published = items.filter(p=>p.isActive);
   const low = published.filter(p=>available(p) && p.stockTracking && p.stockQuantity<=5);
   const closed = published.filter(p=>!available(p));

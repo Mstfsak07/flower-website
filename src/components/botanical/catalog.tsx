@@ -28,8 +28,8 @@ export function AskPrice({product, locale}: {product: Product; locale: Locale}) 
   if (!available(product)) return <p className="mt-3 rounded-full bg-stone-200 px-4 py-2 text-sm font-bold text-stone-700">{tr ? "Stokta yok" : "Out of stock"}</p>;
   const hasPrice = product.basePrice > 0;
   const price = displayPrice(product.basePrice, locale);
-  const label = hasPrice ? "WhatsApp" : price;
-  const text = tr
+  const label = product.availabilityUnknown ? (tr ? "Stok sor" : "Check stock") : hasPrice ? "WhatsApp" : price;
+  const text = product.availabilityUnknown ? (tr ? `Merhaba, ${product.name} (${product.sku}) stokta var mı? Güncel fiyatını öğrenebilir miyim?` : `Hello, is ${product.name} (${product.sku}) available and what is the current price?`) : tr
     ? `Merhaba, ${product.name} (${product.sku}) için ${hasPrice ? price + " fiyatını ve teslimat saatini teyit edebilir miyiz?" : "fiyat ve teslimat bilgisi alabilir miyim?"}`
     : `Hello, could you confirm ${hasPrice ? "the " + price + " price" : "the price"} and delivery options for ${product.name} (${product.sku})?`;
   return <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-2">

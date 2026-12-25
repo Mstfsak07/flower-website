@@ -19,13 +19,17 @@ const templates = {
   ],
 };
 
-export function WhatsAppOrder({locale,path}:{locale:Locale;path:string}) {
+export function WhatsAppOrder({locale,path,item,closed=false}:{locale:Locale;path:string;item?:string;closed?:boolean}) {
   const tr = locale === "tr";
   const product = path.startsWith("/urun/");
   const options = templates[locale].map(([label, message], i) => [
     label,
     product && i===0 ? (tr ? "Merhaba, bu çiçeği sipariş etmek istiyorum. Stok ve teslimat durumunu öğrenebilir miyim?" : "Hello, I'd like to order this design. Is it available for delivery?") : message,
   ]);
+  if (closed) {
+    options[0] = tr ? ["Stok bildirimi","Merhaba, bu ürün yeniden stokta olduğunda haber verebilir misiniz?"] : ["Stock alert","Hello, could you let me know when this product is back in stock?"];
+    options[1] = tr ? ["Benzer çiçek","Bu ürüne benzer hangi çiçekler şu an stokta?"] : ["Similar designs","Which similar flowers are available now?"];
+  }
   const [open,setOpen] = useState(false);
   const [choice,setChoice] = useState(0);
   const [draft,setDraft] = useState(options[0][1]);
@@ -45,8 +49,8 @@ export function WhatsAppOrder({locale,path}:{locale:Locale;path:string}) {
     document.addEventListener("pointerdown",outside);
     return ()=>{document.removeEventListener("keydown",key); document.removeEventListener("pointerdown",outside);};
   },[open]);
-  const text = draft.trim() + (product && open && typeof window !== "undefined" ? "\n"+window.location.origin+path : "");
-  const title = tr ? "WhatsApp ile sipariş" : "Order on WhatsApp";
+  const text = draft.trim() + (product && open && typeof window !== "undefined" ? "\n"+(item ? item+"\n" : "")+window.location.origin+path : "");
+  const title = closed ? (tr ? "Stok bilgisi" : "Check availability") : tr ? "WhatsApp ile sipariş" : "Order on WhatsApp";
   return <div ref={box} className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] right-4 z-[80] flex flex-col items-end gap-3 lg:bottom-6 lg:right-6">
     {open && <section role="dialog" aria-label={title} id="wa-order" className="max-h-[calc(100dvh-12rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-stone-200 bg-white text-stone-900 shadow-2xl lg:max-h-[calc(100dvh-8rem)]">
       <div className="flex items-center justify-between bg-[#174c37] px-5 py-4 text-white">

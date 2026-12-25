@@ -155,6 +155,7 @@ export type Product = {
   nameEn?: string;
   revision?: string;
   stockClosed?: boolean;
+  availabilityUnknown?: boolean;
   confirmedPrice?: boolean;
   id: string;
   name: string;
