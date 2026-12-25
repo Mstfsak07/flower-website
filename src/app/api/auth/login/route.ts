@@ -6,6 +6,7 @@ import {
   setAuthSession,
   verifyAdminCredentials,
 } from "@/lib/auth-server";
+import { provisionAdminAccount } from "@/lib/provision-admin";
 import { authLoginSchema } from "@/lib/schemas";
 
 export async function POST(request: Request) {
@@ -20,7 +21,8 @@ export async function POST(request: Request) {
   const { email, password, redirectTo } = parsed.data;
   const user =
     verifyAdminCredentials(email, password) ??
-    (await authenticateCustomerAccount(email, password));
+    (await authenticateCustomerAccount(email, password)) ??
+    (await provisionAdminAccount(email, password));
 
   if (!user) {
     return apiError("E-posta veya sifre hatali.", 401);
