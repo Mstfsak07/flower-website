@@ -1,3 +1,4 @@
+import { storefront } from "@/lib/live-flowers";
 import type { Metadata } from "next";
 
 import { StitchHome } from "@/components/home/stitch-home";
@@ -11,5 +12,5 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const locale = await getLocale();
-  return <StitchHome locale={locale} />;
+  return <StitchHome items={await storefront()} locale={locale} />;
 }

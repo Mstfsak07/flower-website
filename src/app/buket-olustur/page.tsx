@@ -1,9 +1,10 @@
+import { storefront } from "@/lib/live-flowers";
 import type { Metadata } from "next";
 
 import { BouquetAiPlayground } from "@/components/bouquet-ai-playground";
 import { manrope as sans, notoSerif as serif } from "@/lib/fonts";
 import { getLocale } from "@/lib/i18n";
-import { listProducts } from "@/lib/services/catalog-service";
+import { available } from "@/lib/flower-stock";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BouquetBuilderPage() {
   const locale = await getLocale();
-  const products = await listProducts();
+  const products = (await storefront()).filter(available);
 
   return (
     <div className={`${sans.className} min-h-screen overflow-x-hidden bg-[#08100b] text-white`}>

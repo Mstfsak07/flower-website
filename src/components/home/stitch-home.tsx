@@ -23,15 +23,18 @@ import { toast } from "sonner";
 
 import { useStore } from "@/components/providers/store-provider";
 import { useAuth } from "@/components/providers/auth-provider";
-import { featuredProducts, getCategoriesByGroup, getLocalizedCategory } from "@/lib/data";
+import type { Product } from "@/lib/types";
+import { available } from "@/lib/flower-stock";
+import { displayPrice } from "@/lib/flower-prices";
+import { getProductsByCategory, getCategoriesByGroup, getLocalizedCategory } from "@/lib/data";
 import { BotanicalProductCard, FlowerImage } from "@/components/botanical/catalog";
-import { HomeHeroSlider } from "@/components/home/hero-slider";
+import { HomeHeroSlider, homeHeroSlides, type HomeHeroSlide } from "@/components/home/hero-slider";
 import { notoSerif as serif, plusJakartaSans as sans } from "@/lib/fonts";
 import type { Locale } from "@/lib/locale";
 
 const whatsappBase = "https://wa.me/905316442880";
 
-const categories = getCategoriesByGroup("type").slice(0,6);
+
 
 function HomeHeader({ count, locale }: { count: number; locale: Locale }) {
   const { user } = useAuth();
@@ -69,7 +72,25 @@ function HomeHeader({ count, locale }: { count: number; locale: Locale }) {
   );
 }
 
-export function StitchHome({ locale }: { locale: Locale }) {
+export function StitchHome({ locale, items }: { locale: Locale; items: Product[] }) {
+  const categories = getCategoriesByGroup("type").flatMap(category => {
+    const list = getProductsByCategory(category.slug, items);
+    const item = list.find(available) ?? list[0];
+    return item ? [{...category, imageUrl:item.images[0].imageUrl}] : [];
+  }).slice(0,6);
+  const featuredProducts = items.filter(item => available(item) && item.isFeatured);
+  const lead = featuredProducts[0] ?? items.find(available);
+  const slides: HomeHeroSlide[] = homeHeroSlides.map((slide, index) => index ? slide : {
+    ...slide,
+    featuredProduct: lead ? {
+      name: {tr:lead.name, en:lead.nameEn || lead.name},
+      imageAlt: {tr:lead.name, en:lead.nameEn || lead.name},
+      imageUrl: lead.images[0].imageUrl,
+      badge: {tr:"Öne çıkan",en:"Featured"},
+      action: {tr:displayPrice(lead.basePrice,"tr"),en:displayPrice(lead.basePrice,"en")},
+      url: "/urun/" + lead.slug,
+    } : undefined,
+  });
   const { cart, hydrated } = useStore();
   const tr = locale === "tr";
   const count = hydrated ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
@@ -86,7 +107,7 @@ export function StitchHome({ locale }: { locale: Locale }) {
     <div className={`${sans.className} min-h-screen bg-[#fcf9f4] pb-20 text-[#221a1a] md:pb-0`}>
       <HomeHeader count={count} locale={locale} />
 
-      <HomeHeroSlider locale={locale} />
+      <HomeHeroSlider slides={slides} locale={locale} />
 
       <section aria-labelledby="category-title" className="mx-auto max-w-[1240px] px-4 pb-10 md:px-8 md:pb-16">
         <div className="mb-4 flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#6e6259]">{tr ? "Kategoriler" : "Categories"}</p><h2 className={`${serif.className} mt-1 text-2xl text-[#881414] md:text-3xl`} id="category-title">{tr ? "Her ana özel çiçekler" : "Flowers for every moment"}</h2></div><Link className="inline-flex items-center gap-1 text-xs font-semibold text-[#881414]" href="/magaza">{tr ? "Tümünü Gör" : "View All"} <ChevronRight className="size-3.5" /></Link></div>
@@ -103,7 +124,7 @@ export function StitchHome({ locale }: { locale: Locale }) {
       <section className="border-y border-[#e8dfd5] bg-[#fff8f7] py-10 md:py-20" id="koleksiyon">
         <div className="mx-auto max-w-[1240px] px-4 md:px-8">
           <div className="mb-6 flex items-end justify-between gap-4 md:mb-10"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#8b1e19]">{tr ? "Öne Çıkan Ürünler" : "Featured Products"}</p><h2 className={`${serif.className} mt-1 text-[28px] leading-tight text-[#881414] md:text-4xl`}>{tr ? "Atölyeden seçkiler" : "Atelier picks"}</h2></div><span className="text-[10px] font-medium text-[#6e6259] md:text-xs">{featuredProducts.length} {tr ? "tasarım" : "designs"}</span></div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{featuredProducts.map(product => <BotanicalProductCard key={product.id} locale={locale} product={product} />)}</div>
+          <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">{featuredProducts.map(product => <BotanicalProductCard key={product.id} locale={locale} product={product} />)}</div>
           <div className="mt-7 text-center"><Link className="inline-flex items-center gap-2 border-b border-[#8b1e19] pb-1 text-xs font-semibold text-[#8b1e19]" href="/magaza">{tr ? "Tüm Çiçek ve Aranjmanları İncele" : "Explore All Flowers & Arrangements"} <ArrowRight className="size-3.5" /></Link></div>
         </div>
       </section>

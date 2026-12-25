@@ -151,6 +151,11 @@ export type Category = {
 
 export type Product = {
   quoteOnly?: boolean;
+  catalogTags?: string[];
+  nameEn?: string;
+  revision?: string;
+  stockClosed?: boolean;
+  confirmedPrice?: boolean;
   id: string;
   name: string;
   slug: string;
