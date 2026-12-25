@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
-export default function LegacyCollectionsLandingPage() {
-  redirect("/aranjmanlar");
+export default function Page() {
+  permanentRedirect("/aranjmanlar");
 }

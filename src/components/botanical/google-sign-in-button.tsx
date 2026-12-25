@@ -40,9 +40,7 @@ export function GoogleSignInButton({ locale }: { locale: Locale }) {
     });
   }, [clientId, locale, loginWithGoogle]);
 
-  if (!clientId) {
-    return <p className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-center text-xs text-amber-800">{locale === "tr" ? "Google girişi için Client ID ayarlanmalı." : "A Google Client ID is required to enable sign-in."}</p>;
-  }
+  if (!clientId) return null;
 
   return <div className={loading ? "pointer-events-none opacity-60" : ""}>
     <Script src={`https://accounts.google.com/gsi/client?hl=${locale}`} strategy="afterInteractive" onLoad={render}/>
