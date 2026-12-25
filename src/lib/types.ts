@@ -150,6 +150,7 @@ export type Category = {
 };
 
 export type Product = {
+  quoteOnly?: boolean;
   id: string;
   name: string;
   slug: string;

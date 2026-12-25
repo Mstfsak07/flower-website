@@ -6,6 +6,7 @@ import { useState } from "react";
 import { MessageCircle, Search } from "lucide-react";
 import sources from "../../../tools/flower-catalog/sources.json";
 import { getCategoriesByGroup, getLocalizedCategory, getLocalizedProduct, getProductsByCategory, products } from "@/lib/data";
+import { displayPrice } from "@/lib/flower-prices";
 import type { Locale } from "@/lib/locale";
 import type { Product } from "@/lib/types";
 
@@ -22,14 +23,23 @@ export function FlowerImage({ src, alt, sizes }: { src: string; alt: string; siz
 
 export function AskPrice({product, locale}: {product: Product; locale: Locale}) {
   const tr = locale === "tr";
+  const hasPrice = product.basePrice > 0;
+  const price = displayPrice(product.basePrice, locale);
+  const label = hasPrice ? "WhatsApp" : price;
   const text = tr
-    ? `Merhaba, ${product.name} (${product.sku}) için fiyat ve teslimat bilgisi alabilir miyim?`
-    : `Hello, could you share the price and delivery options for ${product.name} (${product.sku})?`;
-  return <a href={"https://wa.me/905316442880?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer"
-    aria-label={product.name + (tr ? " için WhatsApp'tan fiyat sor" : " · Ask for price on WhatsApp")}
-    className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#28573e] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173e2b] sm:px-5 sm:text-sm">
-    <MessageCircle size={16} aria-hidden />{tr ? "Fiyat sor" : "Ask for price"}
-  </a>;
+    ? `Merhaba, ${product.name} (${product.sku}) için ${hasPrice ? price + " fiyatını ve teslimat saatini teyit edebilir miyiz?" : "fiyat ve teslimat bilgisi alabilir miyim?"}`
+    : `Hello, could you confirm ${hasPrice ? "the " + price + " price" : "the price"} and delivery options for ${product.name} (${product.sku})?`;
+  return <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-2">
+    {hasPrice && <div>
+      <p className="text-[11px] font-semibold text-[#73635b]">{tr ? "Referans fiyat" : "Guide price"}</p>
+      <p className="text-lg font-extrabold tabular-nums text-[#8f2721] sm:text-xl">{price}</p>
+    </div>}
+    <a href={"https://wa.me/905316442880?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer"
+      aria-label={product.name + (tr ? " için WhatsApp'tan bilgi al" : " · Enquire on WhatsApp")}
+      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#28573e] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173e2b] sm:text-sm">
+      <MessageCircle size={16} aria-hidden />{label}
+    </a>
+  </div>;
 }
 
 export function BotanicalProductCard({ product: rawProduct, large = false, locale = "tr" }: { product: Product; large?: boolean; locale?: Locale }) {
@@ -71,7 +81,7 @@ export function StorefrontPage({ locale, initialQuery = "" }: { locale: Locale; 
     <div id="shop-filters" className="mt-7 flex scroll-mt-24 flex-wrap gap-2">
       {filters.map(([key,label]) => <button key={key} aria-pressed={filter === key} onClick={()=>setFilter(key)} className={`rounded-full px-4 py-2.5 text-xs font-bold transition ${filter===key ? "bg-[#942820] text-white" : "border border-[#dfd4cb] bg-white text-[#625b55] hover:border-[#942820]"}`}>{label}</button>)}
     </div>
-    <p aria-live="polite" className="my-6 text-sm text-[#625b55]">{visible.length} {tr ? "ürün" : "designs"} · {tr ? "Fiyat ve teslimat için WhatsApp'tan yazın." : "Ask us about prices and delivery on WhatsApp."}</p>
+    <p aria-live="polite" className="my-6 text-sm text-[#625b55]">{visible.length} {tr ? "ürün" : "designs"} · {tr ? "Fiyat ve teslimatı WhatsApp’tan teyit edin." : "Confirm prices and delivery on WhatsApp."}</p>
     {visible.length === 0 && <button className="font-bold underline" onClick={()=>{setQuery("");setFilter("all");}}>{tr ? "Aramayı ve filtreleri temizle" : "Clear search and filters"}</button>}
     <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">{visible.map(p=><BotanicalProductCard key={p.id} product={p} locale={locale}/>)}</div>
   </section>;

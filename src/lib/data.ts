@@ -11,6 +11,7 @@ import type {
   WholesaleInquiry,
 } from "@/lib/types";
 import flowers from "./flowers.json";
+import { referencePrice } from "./flower-prices";
 import type { Locale } from "@/lib/locale";
 import { buildCategories, categoryTranslationsEn } from "@/lib/category-taxonomy";
 import { antalyaDeliveryZoneIds, antalyaDeliveryZones } from "@/lib/delivery-regions";
@@ -131,21 +132,22 @@ export function getLocalizedProduct(product: Product, locale: Locale): Product {
     ...product,
     name: row.en,
     shortDescription: categoryTranslationsEn[row.tags[0]].name,
-    description: "Ask us on WhatsApp about today's price, flower availability and delivery in Antalya.",
+    description: "Confirm the price, flower availability and delivery time in Antalya with us on WhatsApp.",
     images: product.images.map(image => ({ ...image, altText: row.en })),
   };
 }
 
-// Unpriced designs are enquiry-only. Never accept the numeric placeholder at checkout.
+// Reference prices are for display. Orders still require confirmation by the shop.
 export const products: Product[] = flowers.map((row, index) => ({
   id: "riva-" + row.code,
   sku: "RV-" + row.code.toUpperCase(),
   slug: row.slug,
   name: row.name,
   shortDescription: categories.find(c => c.slug === row.tags[0])?.name ?? "",
-  description: "Güncel fiyatı, çiçeklerin mevsime göre bulunabilirliğini ve Antalya için teslimat saatini WhatsApp üzerinden sorabilirsiniz.",
+  description: "Fiyatı, mevsime göre çiçek seçimini ve Antalya için teslimat saatini WhatsApp üzerinden birlikte netleştirelim.",
   categoryId: "cat-" + row.tags[0],
-  basePrice: 0,
+  basePrice: referencePrice(row.code),
+  quoteOnly: true,
   costPrice: 0,
   isActive: true,
   isFeatured: index < 8,
