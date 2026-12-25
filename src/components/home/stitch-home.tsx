@@ -93,7 +93,7 @@ export function StitchHome({ locale }: { locale: Locale }) {
         <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-6 md:px-0 [&::-webkit-scrollbar]:hidden">
           {categories.map((category) => (
             <Link className="group flex w-[84px] shrink-0 snap-start flex-col items-center text-center md:w-auto" href={`/kategori/${category.slug}`} key={category.slug}>
-              <span className="relative block aspect-square w-full overflow-hidden rounded-full border-2 border-[#e8dfd5] bg-white p-1 transition group-hover:border-[#aa2e28]"><span className="relative block size-full overflow-hidden rounded-full"><FlowerImage alt={getLocalizedCategory(category, locale).name} sizes="168px" src={category.imageUrl!} /></span></span>
+              <span className="relative block aspect-square w-full overflow-hidden rounded-full bg-[#f4eee8] transition group-hover:ring-2 group-hover:ring-[#aa2e28]"><span className="relative block size-full overflow-hidden rounded-full"><FlowerImage alt={getLocalizedCategory(category, locale).name} sizes="(max-width:767px) 88px, 192px" src={category.imageUrl!} /></span></span>
               <span className="mt-2 text-[10px] font-semibold leading-4 text-[#59413e] sm:text-xs">{getLocalizedCategory(category, locale).name}</span>
             </Link>
           ))}

@@ -112,7 +112,7 @@ export const homeHeroSlides = [
         tr: "9 Kırmızı Gül Buketi",
         en: "Nine Red Roses",
       },
-      imageUrl: "/riva-catalog/at6295.png",
+      imageUrl: "/riva-catalog/hd/at6295.png",
       name: { tr: "9 Kırmızı Gül", en: "Nine Red Roses" },
       action: {
         tr: displayPrice(referencePrice("at6295"), "tr"),
@@ -455,7 +455,7 @@ function FeaturedProductCard({
 }) {
   return (
     <div className="absolute inset-x-6 bottom-6 flex items-center gap-4 rounded-xl border border-white/60 bg-[#fcf9f4]/90 p-4 shadow-xl backdrop-blur-md">
-      <Image alt={product.imageAlt[locale]} className="size-20 rounded-lg object-cover" height={80} src={product.imageUrl} width={80} />
+      <Image alt={product.imageAlt[locale]} className="size-20 rounded-lg object-cover" height={80} quality={90} src={product.imageUrl} width={80} />
       <div className="min-w-0 flex-1">
         <span className="rounded bg-[#c81827] px-2 py-1 text-[10px] font-bold text-white">{product.badge[locale]}</span>
         <p className={`${serif.className} mt-2 text-xl text-[#881414]`}>{locale === "tr" ? "Günün Buketi" : "Bouquet of the Day"}</p>
@@ -476,6 +476,7 @@ function MobileVisualCard({ locale, slide }: { locale: Locale; slide: HomeHeroSl
         alt={product ? product.imageAlt[locale] : slide.imageAlt[locale]}
         className="size-16 rounded-lg object-cover"
         height={64}
+        quality={90}
         src={product?.imageUrl ?? slide.imageUrl}
         width={64}
       />

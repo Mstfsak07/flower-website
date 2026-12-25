@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["localhost", "127.0.0.1"],
   output: "standalone",
   images: {
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: "https",
