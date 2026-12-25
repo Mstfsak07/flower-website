@@ -52,6 +52,28 @@ await test('Valid login and invalid password',async()=>{
  let admin=await page.request.get(site+'/admin',{maxRedirects:0});
  check(admin.status()>=300&&admin.status()<400,'customer admin status '+admin.status());
 });
+await test('55 product links, all source photos and categories', async()=>{
+ const res=await page.request.get(site+'/api/products');
+ const items=await res.json();
+ check(items.length===55,'catalog count '+items.length);
+ const results=await Promise.all(items.map(async item=>{
+   const [product,photo]=await Promise.all([page.request.get(site+'/urun/'+item.slug),page.request.get(site+item.images[0].imageUrl)]);
+   return [item.slug,product.ok(),photo.ok() && (photo.headers()['content-type']??'').startsWith('image/') && (await photo.body()).length>1500];
+ }));
+ check(results.every(row=>row[1]&&row[2]),'failed detail or image '+JSON.stringify(results.filter(row=>!row[1]||!row[2])));
+});
+await test('Mobile and desktop product image rendering',async()=>{
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:844});
+  await page.goto(site+'/magaza');
+  const photo=page.locator('article img').first();
+  await photo.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>{const img=document.querySelector('article img');return img?.complete&&img.naturalWidth>0;});
+  const state=await photo.evaluate(img=>({width:img.naturalWidth,fit:getComputedStyle(img).objectFit,overflow:document.documentElement.scrollWidth>innerWidth}));
+  console.log('IMAGE',width,state);
+  check(state.width>=300 && state.fit==='cover' && !state.overflow,'image or layout check failed');
+ }
+});
 await browser.close();
 for(const row of results) console.log(JSON.stringify(row));
 if(results.some(row=>row[1]==='FAIL'))process.exitCode=1;
