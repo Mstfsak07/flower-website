@@ -62,7 +62,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       orders,
       hydrated,
       addToCart(item) {
-        if ((getProductById(item.productId)?.basePrice ?? 0) <= 0) return;
+        const product = getProductById(item.productId);
+        if (!product || product.quoteOnly || product.basePrice <= 0) return;
         setCart((current) => {
           const existing = current.find(
             (entry) =>
