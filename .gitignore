@@ -60,3 +60,5 @@ next-env.d.ts
 
 # QA screenshots
 /.qa
+
+/public/riva-catalog/
