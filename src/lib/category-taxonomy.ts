@@ -1,12 +1,6 @@
 import type { Category } from "@/lib/types";
 
-/**
- * Vitrin kategori yapisi: iki grup.
- *  - "type": urun turu (Aranjmanlar, Buketler, Orkideler ...)
- *  - "occasion": gonderim amaci (Sevgiliye, Dogum Gunu ...)
- * Urun turu urunun categoryId alaninda tutulur; gonderim amaci ise asagidaki
- * productOccasions tablosuyla urun slug'ina baglanir (bir urun birden cok amaca girebilir).
- */
+import flowers from "./flowers.json";
 
 type CategoryDef = {
   name: string;
@@ -17,17 +11,20 @@ type CategoryDef = {
 };
 
 export const productCategoryDefs: CategoryDef[] = [
-  { name: "Aranjmanlar", slug: "aranjmanlar", description: "Kutuda, sepette ve vazoda hazır çiçek aranjmanları.", nameEn: "Arrangements", descriptionEn: "Ready-made flower arrangements in boxes, baskets and vases." },
-  { name: "Buketler", slug: "buketler", description: "Mevsim çiçeklerinden özenle hazırlanan buketler.", nameEn: "Bouquets", descriptionEn: "Bouquets carefully prepared with seasonal flowers." },
-  { name: "Solmayan Güller", slug: "solmayan-guller", description: "Yıllarca canlı kalan, solmayan özel güller.", nameEn: "Preserved Roses", descriptionEn: "Special roses that stay beautiful for years." },
-  { name: "Saksı Çiçekleri", slug: "saksi-cicekleri", description: "Uzun ömürlü hediye arayanlar için bakımı kolay saksılı türler.", nameEn: "Potted Plants", descriptionEn: "Easy-care potted gifts for those who want something longer lasting." },
-  { name: "Orkideler", slug: "orkideler", description: "Zarif ve uzun ömürlü orkide çeşitleri.", nameEn: "Orchids", descriptionEn: "Elegant and long-lasting orchid varieties." },
-  { name: "Kelebek Buketleri", slug: "kelebek-buketleri", description: "Kelebek detaylı, farklı ve dikkat çekici buketler.", nameEn: "Butterfly Bouquets", descriptionEn: "Distinctive bouquets with butterfly details." },
-  { name: "Terrariumlar", slug: "terrariumlar", description: "Cam içinde minyatür bahçeler, bakımı kolay hediyeler.", nameEn: "Terrariums", descriptionEn: "Miniature gardens in glass, easy-care gifts." },
-  { name: "Gül Buketleri", slug: "gul-buketleri", description: "Kırmızı, beyaz ve pembe güllerden romantik buketler.", nameEn: "Rose Bouquets", descriptionEn: "Romantic bouquets of red, white and pink roses." },
-  { name: "Ayıcık Buketleri", slug: "ayicik-buketleri", description: "Sevimli ayıcıklı, sürpriz hediye buketleri.", nameEn: "Teddy Bear Bouquets", descriptionEn: "Cute surprise gift bouquets with a teddy bear." },
-  { name: "Düğün & Açılış Çelenkleri", slug: "dugun-acilis-celenkleri", description: "Düğün, nikah ve açılış törenleri için çelenkler.", nameEn: "Wedding & Opening Wreaths", descriptionEn: "Wreaths for weddings, engagements and opening ceremonies." },
-  { name: "Cenaze Çelenkleri", slug: "cenaze-celenkleri", description: "Cenaze ve anma törenleri için çelenkler.", nameEn: "Funeral Wreaths", descriptionEn: "Wreaths for funerals and memorial ceremonies." },
+  { slug: "buketler", name: "Buketler", nameEn: "Bouquets", description: "Riva Çiçekçilik · Buketler", descriptionEn: "Riva · Bouquets" },
+  { slug: "guller", name: "Güller", nameEn: "Roses", description: "Riva Çiçekçilik · Güller", descriptionEn: "Riva · Roses" },
+  { slug: "orkideler", name: "Orkideler", nameEn: "Orchids", description: "Riva Çiçekçilik · Orkideler", descriptionEn: "Riva · Orchids" },
+  { slug: "aranjmanlar", name: "Aranjmanlar", nameEn: "Arrangements", description: "Riva Çiçekçilik · Aranjmanlar", descriptionEn: "Riva · Arrangements" },
+  { slug: "saksi-cicekleri", name: "Saksı Çiçekleri", nameEn: "Potted Plants", description: "Riva Çiçekçilik · Saksı Çiçekleri", descriptionEn: "Riva · Potted Plants" },
+  { slug: "papatyalar", name: "Papatyalar", nameEn: "Daisies", description: "Riva Çiçekçilik · Papatyalar", descriptionEn: "Riva · Daisies" },
+  { slug: "kokina", name: "Kokina", nameEn: "Kokina", description: "Riva Çiçekçilik · Kokina", descriptionEn: "Riva · Kokina" },
+  { slug: "lilyum", name: "Lilyumlar", nameEn: "Lilies", description: "Riva Çiçekçilik · Lilyumlar", descriptionEn: "Riva · Lilies" },
+  { slug: "gul-buketleri", name: "Gül Buketleri", nameEn: "Rose Bouquets", description: "Riva Çiçekçilik · Gül Buketleri", descriptionEn: "Riva · Rose Bouquets" },
+  { slug: "kutuda-cicek", name: "Kutuda Çiçek", nameEn: "Flower Boxes", description: "Riva Çiçekçilik · Kutuda Çiçek", descriptionEn: "Riva · Flower Boxes" },
+  { slug: "vazoda-cicek", name: "Vazoda Çiçek", nameEn: "Vase Flowers", description: "Riva Çiçekçilik · Vazoda Çiçek", descriptionEn: "Riva · Vase Flowers" },
+  { slug: "terrariumlar", name: "Teraryum ve Sukulent", nameEn: "Terrariums and Succulents", description: "Riva Çiçekçilik · Teraryum ve Sukulent", descriptionEn: "Riva · Terrariums and Succulents" },
+  { slug: "bonsai", name: "Bonsai", nameEn: "Bonsai", description: "Riva Çiçekçilik · Bonsai", descriptionEn: "Riva · Bonsai" },
+  { slug: "dugun-acilis-celenkleri", name: "Çelenkler", nameEn: "Wreaths", description: "Riva Çiçekçilik · Çelenkler", descriptionEn: "Riva · Wreaths" },
 ];
 
 export const occasionCategoryDefs: CategoryDef[] = [
@@ -62,13 +59,18 @@ export function categoryIdForSlug(slug: string) {
   return `cat-${slug}`;
 }
 
+function categoryPhoto(slug: string) {
+  const flower = flowers.find(item => item.tags.includes(slug));
+  return flower ? `/riva-catalog/${flower.code}.${flower.ext}` : undefined;
+}
+
 export function buildCategories(): Category[] {
   return allCategoryDefs.map((def, index) => ({
     id: categoryIdForSlug(def.slug),
     name: def.name,
     slug: def.slug,
     description: def.description,
-    imageUrl: placeholderImages[index % placeholderImages.length],
+    imageUrl: categoryPhoto(def.slug) ?? placeholderImages[index % placeholderImages.length],
     isActive: true,
     sortOrder: index + 1,
     group: def.group,
@@ -78,33 +80,5 @@ export function buildCategories(): Category[] {
 export const categoryTranslationsEn: Record<string, { name: string; description: string }> =
   Object.fromEntries(allCategoryDefs.map((def) => [def.slug, { name: def.nameEn, description: def.descriptionEn }]));
 
-// Urun slug'i -> gonderim amaci kategorileri. Yeni urun eklerken buraya satir eklenir.
-export const productOccasions: Record<string, string[]> = {
-  "gul-buketi": ["sevgiliye", "dogum-gunu", "ozur-dileme"],
-  "pembe-gul-buketi": ["sevgiliye", "dogum-gunu", "bebek-dogum"],
-  "karanfil-buketi": ["arkadasa", "gecmis-olsun", "acilis"],
-  "papatya-buketi": ["arkadasa", "gecmis-olsun", "ozur-dileme"],
-  "sardunya-buketi": ["arkadasa", "yeni-is-gorev", "acilis"],
-  "begonya-buketi": ["arkadasa", "yeni-is-gorev"],
-  "lavanta-buketi": ["arkadasa", "gecmis-olsun", "ozur-dileme"],
-  "petunya-buketi": ["arkadasa", "dogum-gunu", "bebek-dogum"],
-  "kalanso-buketi": ["arkadasa", "acilis", "yeni-is-gorev"],
-  "menekse-buketi": ["arkadasa", "gecmis-olsun"],
-  "kutuda-pembe-guller": ["sevgiliye", "dogum-gunu"],
-  "sepette-renkli-papatyalar": ["arkadasa", "dogum-gunu", "gecmis-olsun"],
-  "vazoda-karisik-mevsim-cicekleri": ["arkadasa", "gecmis-olsun", "yeni-is-gorev", "acilis"],
-  "solmayan-kirmizi-gul-kutusu": ["sevgiliye", "ozur-dileme"],
-  "solmayan-pembe-gul-kutusu": ["sevgiliye", "dogum-gunu"],
-  "saksida-sardunya": ["arkadasa", "yeni-is-gorev", "acilis"],
-  "saksida-kalanso": ["yeni-is-gorev", "bebek-dogum"],
-  "iki-dal-mor-orkide": ["yeni-is-gorev", "acilis", "dogum-gunu"],
-  "tek-dal-beyaz-orkide": ["gecmis-olsun", "yeni-is-gorev"],
-  "kelebekli-pembe-gul-buketi": ["sevgiliye", "dogum-gunu", "bebek-dogum"],
-  "mini-teraryum": ["arkadasa", "yeni-is-gorev"],
-  "ayicikli-buket": ["sevgiliye", "dogum-gunu", "bebek-dogum", "ozur-dileme"],
-  "pembe-ayicikli-buket": ["sevgiliye", "dogum-gunu", "bebek-dogum"],
-  "acilis-celengi": ["acilis", "dugun-nikah", "yeni-is-gorev"],
-  "dugun-nikah-celengi": ["dugun-nikah"],
-  "11-kirmizi-gul-buketi": ["sevgiliye", "ozur-dileme"],
-  "25-kirmizi-gul-buketi": ["sevgiliye", "dugun-nikah"],
-};
+export const productOccasions: Record<string, string[]> =
+  Object.fromEntries(flowers.map(row => [row.slug, row.tags.filter(tag => occasionCategoryDefs.some(c => c.slug === tag))]));

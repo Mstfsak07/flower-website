@@ -65,7 +65,7 @@ export type HomeHeroSlide = Pick<
     imageAlt: LocalizedText;
     imageUrl: string;
     name: LocalizedText;
-    price: string;
+    action: LocalizedText;
     url: string;
   };
 };
@@ -106,15 +106,15 @@ export const homeHeroSlides = [
     ],
     visualLabel: { tr: "Günün Buketi", en: "Bouquet of the Day" },
     featuredProduct: {
-      badge: { tr: "Çok Satan", en: "Best Seller" },
+      badge: { tr: "Gül Buketi", en: "Roses" },
       imageAlt: {
-        tr: "Kaleci Romansı kırmızı gül buketi",
-        en: "Goalkeeper's Romance red rose bouquet",
+        tr: "9 Kırmızı Gül Buketi",
+        en: "Nine Red Roses",
       },
-      imageUrl: "/stitch-pages/store-01.jpg",
-      name: { tr: "Kaleci Romansı", en: "Goalkeeper's Romance" },
-      price: "₺580",
-      url: "/urun/kaleci-romansi-kirmizi-gul",
+      imageUrl: "/riva-catalog/at6295.png",
+      name: { tr: "9 Kırmızı Gül", en: "Nine Red Roses" },
+      action: { tr: "Fiyat sor", en: "Ask for price" },
+      url: "/urun/9-kirmizi-gul-buketi",
     },
     isActive: true,
     sortOrder: 1,
@@ -455,7 +455,7 @@ function FeaturedProductCard({
       <div className="min-w-0 flex-1">
         <span className="rounded bg-[#c81827] px-2 py-1 text-[10px] font-bold text-white">{product.badge[locale]}</span>
         <p className={`${serif.className} mt-2 text-xl text-[#881414]`}>{locale === "tr" ? "Günün Buketi" : "Bouquet of the Day"}</p>
-        <p className="font-bold text-[#8b1e19]">{product.price}</p>
+        <p className="font-bold text-[#8b1e19]">{product.action[locale]}</p>
       </div>
       <Link aria-label={locale === "tr" ? "Günün buketini incele" : "View bouquet of the day"} className="grid size-10 place-items-center rounded-full border border-[#e8dfd5] bg-white text-[#8b1e19]" href={product.url}>
         <ArrowRight className="size-4" />
@@ -481,7 +481,7 @@ function MobileVisualCard({ locale, slide }: { locale: Locale; slide: HomeHeroSl
           {slide.visualLabel[locale]}
         </p>
         <p className={`${serif.className} mt-1 text-base text-[#881414]`}>{product ? product.name[locale] : slide.eyebrow[locale]}</p>
-        {product ? <p className="text-sm font-bold text-[#8b1e19]">{product.price}</p> : null}
+        {product ? <p className="text-sm font-bold text-[#8b1e19]">{product.action[locale]}</p> : null}
       </div>
       <ArrowRight aria-hidden className="size-4 text-[#8b1e19]" />
     </div>

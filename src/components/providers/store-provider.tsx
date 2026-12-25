@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
-import { seedOrders } from "@/lib/data";
+import { getProductById, seedOrders } from "@/lib/data";
 import type { CartItem, Order } from "@/lib/types";
 
 type StoreContextValue = {
@@ -19,7 +19,7 @@ type StoreContextValue = {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-const CART_KEY = "cicekci-cart";
+const CART_KEY = "riva-cart-v2";
 const ORDER_KEY = "cicekci-orders";
 
 function readStorage<T>(key: string, fallback: T) {
@@ -62,6 +62,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       orders,
       hydrated,
       addToCart(item) {
+        if ((getProductById(item.productId)?.basePrice ?? 0) <= 0) return;
         setCart((current) => {
           const existing = current.find(
             (entry) =>

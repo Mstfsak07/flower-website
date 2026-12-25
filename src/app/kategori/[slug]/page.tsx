@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-import { ShopProductGrid } from "@/components/shop-product-grid";
+import { BotanicalProductCard } from "@/components/botanical/catalog";
 import {
   getCategoriesByGroup,
   getCategoryBySlug,
@@ -126,7 +126,7 @@ export default async function CategoryPage({
         </section>
 
         {categoryProducts.length ? (
-          <ShopProductGrid locale={locale} products={categoryProducts} serifClassName={serif.className} />
+          <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">{categoryProducts.map(product => <BotanicalProductCard key={product.id} product={product} locale={locale}/>)}</div>
         ) : (
           <section className="rounded-[2rem] border border-[#ead8d2] bg-[#fff8f3]/92 px-6 py-14 text-center shadow-[0_18px_50px_-34px_rgba(170,46,40,0.14)]">
             <h2 className={`${serif.className} text-3xl text-[#2f2623]`}>{t.emptyTitle}</h2>

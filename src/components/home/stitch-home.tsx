@@ -23,27 +23,15 @@ import { toast } from "sonner";
 
 import { useStore } from "@/components/providers/store-provider";
 import { useAuth } from "@/components/providers/auth-provider";
+import { featuredProducts, getCategoriesByGroup, getLocalizedCategory } from "@/lib/data";
+import { BotanicalProductCard, FlowerImage } from "@/components/botanical/catalog";
 import { HomeHeroSlider } from "@/components/home/hero-slider";
 import { notoSerif as serif, plusJakartaSans as sans } from "@/lib/fonts";
 import type { Locale } from "@/lib/locale";
 
 const whatsappBase = "https://wa.me/905316442880";
 
-const categories = [
-  { name: "Aranjmanlar", nameEn: "Arrangements", slug: "aranjmanlar", image: "/stitch-home/category-arrangements.jpg" },
-  { name: "Buketler", nameEn: "Bouquets", slug: "buketler", image: "/stitch-home/category-bouquets.jpg" },
-  { name: "Solmayan Güller", nameEn: "Preserved Roses", slug: "solmayan-guller", image: "/stitch-home/category-preserved-rose.jpg" },
-  { name: "Saksı Çiçekleri", nameEn: "Potted Plants", slug: "saksi-cicekleri", image: "/stitch-home/category-potted-plants.jpg" },
-  { name: "Orkideler", nameEn: "Orchids", slug: "orkideler", image: "/stitch-home/category-orchids.jpg" },
-  { name: "Kelebek Buketleri", nameEn: "Butterfly Bouquets", slug: "kelebek-buketleri", image: "/stitch-home/category-butterfly-bouquets.jpg" },
-] as const;
-
-const products = [
-  { id: "p1", name: "Kaleci Romansı", nameEn: "Goalkeeper's Romance", detail: "15'li Kırmızı Gül", detailEn: "15 Red Roses", slug: "kaleci-romansi-kirmizi-gul", price: 580, image: "/stitch-pages/store-01.jpg", badge: "Çok Satan", badgeEn: "Best Seller" },
-  { id: "p2", name: "Lara Pembesi", nameEn: "Lara Blush", detail: "Şakayık Aranjmanı", detailEn: "Peony Arrangement", slug: "lara-pembesi-sakayik-aranjmani", price: 740, image: "/stitch-pages/store-02.jpg", badge: "Pastel", badgeEn: "Pastel" },
-  { id: "p4", name: "Akdeniz Güneşi", nameEn: "Mediterranean Sun", detail: "Papatya Demeti", detailEn: "Daisy Bouquet", slug: "akdeniz-gunesi-papatya-demeti", price: 350, image: "/stitch-pages/store-04.jpg", badge: "Taze", badgeEn: "Fresh" },
-  { id: "p9", name: "Riva Royal Velvet", nameEn: "Riva Royal Velvet", detail: "Kadife Kutuda Güller", detailEn: "Roses in a Velvet Box", slug: "riva-royal-velvet-kutusu", price: 950, image: "/stitch-pages/arrangements-01.jpg", badge: "Özel Kutu", badgeEn: "Gift Box" },
-] as const;
+const categories = getCategoriesByGroup("type").slice(0,6);
 
 function HomeHeader({ count, locale }: { count: number; locale: Locale }) {
   const { user } = useAuth();
@@ -81,30 +69,8 @@ function HomeHeader({ count, locale }: { count: number; locale: Locale }) {
   );
 }
 
-function ProductCard({ product, onAdd, locale }: { product: (typeof products)[number]; onAdd: () => void; locale: Locale }) {
-  const tr = locale === "tr";
-  return (
-    <article className="group overflow-hidden rounded-xl border border-[#e8dfd5] bg-white shadow-[0_8px_24px_-12px_rgba(70,50,40,0.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_30px_-16px_rgba(70,50,40,0.24)]">
-      <Link className="relative block aspect-[4/5] overflow-hidden bg-[#f5efeb]" href={`/urun/${product.slug}`}>
-        <Image alt={tr ? product.name : product.nameEn} className="object-cover transition duration-500 group-hover:scale-[1.04]" fill loading={product.id === "p1" ? "eager" : "lazy"} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" src={product.image} />
-        <span className="absolute left-2.5 top-2.5 rounded-full bg-[#e2eae3]/95 px-2.5 py-1 text-[10px] font-bold text-[#2d4233] shadow-sm">{tr ? product.badge : product.badgeEn}</span>
-      </Link>
-      <div className="p-3.5 sm:p-4">
-        <Link href={`/urun/${product.slug}`}>
-          <h3 className={`${serif.className} text-[16px] font-medium leading-tight text-[#221a1a] sm:text-xl`}>{tr ? product.name : product.nameEn}</h3>
-          <p className="mt-1 text-[10px] text-[#6e6259] sm:text-xs">{tr ? product.detail : product.detailEn}</p>
-        </Link>
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <span className="text-[15px] font-bold text-[#8b1e19] sm:text-lg">₺{product.price}</span>
-          <button aria-label={`${product.name} ürününü sepete ekle`} className="grid size-8 place-items-center rounded-lg bg-[#881414] text-white transition hover:bg-[#aa2e28] active:scale-95" onClick={onAdd} type="button"><ShoppingBag className="size-4" /></button>
-        </div>
-      </div>
-    </article>
-  );
-}
-
 export function StitchHome({ locale }: { locale: Locale }) {
-  const { addToCart, cart, hydrated } = useStore();
+  const { cart, hydrated } = useStore();
   const tr = locale === "tr";
   const count = hydrated ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
 
@@ -127,8 +93,8 @@ export function StitchHome({ locale }: { locale: Locale }) {
         <div className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-6 md:px-0 [&::-webkit-scrollbar]:hidden">
           {categories.map((category) => (
             <Link className="group flex w-[84px] shrink-0 snap-start flex-col items-center text-center md:w-auto" href={`/kategori/${category.slug}`} key={category.slug}>
-              <span className="relative block aspect-square w-full overflow-hidden rounded-full border-2 border-[#e8dfd5] bg-white p-1 transition group-hover:border-[#aa2e28]"><span className="relative block size-full overflow-hidden rounded-full"><Image alt={category.name} className="object-cover transition duration-300 group-hover:scale-105" fill sizes="120px" src={category.image} /></span></span>
-              <span className="mt-2 text-[10px] font-semibold leading-4 text-[#59413e] sm:text-xs">{tr ? category.name : category.nameEn}</span>
+              <span className="relative block aspect-square w-full overflow-hidden rounded-full border-2 border-[#e8dfd5] bg-white p-1 transition group-hover:border-[#aa2e28]"><span className="relative block size-full overflow-hidden rounded-full"><FlowerImage alt={getLocalizedCategory(category, locale).name} sizes="168px" src={category.imageUrl!} /></span></span>
+              <span className="mt-2 text-[10px] font-semibold leading-4 text-[#59413e] sm:text-xs">{getLocalizedCategory(category, locale).name}</span>
             </Link>
           ))}
         </div>
@@ -136,8 +102,8 @@ export function StitchHome({ locale }: { locale: Locale }) {
 
       <section className="border-y border-[#e8dfd5] bg-[#fff8f7] py-10 md:py-20" id="koleksiyon">
         <div className="mx-auto max-w-[1240px] px-4 md:px-8">
-          <div className="mb-6 flex items-end justify-between gap-4 md:mb-10"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#8b1e19]">{tr ? "Öne Çıkan Ürünler" : "Featured Products"}</p><h2 className={`${serif.className} mt-1 text-[28px] leading-tight text-[#881414] md:text-4xl`}>{tr ? "Seçkin Aranjmanlar" : "Curated Arrangements"}</h2></div><span className="text-[10px] font-medium text-[#6e6259] md:text-xs">4 {tr ? "tasarım" : "designs"}</span></div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} locale={locale} onAdd={() => addToCart({ productId: product.id, quantity: 1, unitPrice: product.price })} product={product} />)}</div>
+          <div className="mb-6 flex items-end justify-between gap-4 md:mb-10"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#8b1e19]">{tr ? "Öne Çıkan Ürünler" : "Featured Products"}</p><h2 className={`${serif.className} mt-1 text-[28px] leading-tight text-[#881414] md:text-4xl`}>{tr ? "Atölyeden seçkiler" : "Atelier picks"}</h2></div><span className="text-[10px] font-medium text-[#6e6259] md:text-xs">{featuredProducts.length} {tr ? "tasarım" : "designs"}</span></div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">{featuredProducts.map(product => <BotanicalProductCard key={product.id} locale={locale} product={product} />)}</div>
           <div className="mt-7 text-center"><Link className="inline-flex items-center gap-2 border-b border-[#8b1e19] pb-1 text-xs font-semibold text-[#8b1e19]" href="/magaza">{tr ? "Tüm Çiçek ve Aranjmanları İncele" : "Explore All Flowers & Arrangements"} <ArrowRight className="size-3.5" /></Link></div>
         </div>
       </section>
