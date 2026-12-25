@@ -42,5 +42,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(),
   }));
 
-  return [...routes, ...categoryRoutes, ...productRoutes, ...contentRoutes];
+  const entries = [...routes, ...categoryRoutes, ...productRoutes, ...contentRoutes];
+  return [...new Map(entries.map(entry => [entry.url, entry])).values()];
 }
