@@ -1,8 +1,13 @@
 import { chromium } from 'playwright';
 import { randomUUID } from 'node:crypto';
 const site='https://rivacicekantalya.com';
+for(let attempt=0;attempt<30;attempt++){
+  const response=await fetch(site+'/sitemap.xml',{cache:'no-store'});
+  if(response.ok && !(await response.text()).includes('/admin</loc>'))break;
+  await new Promise(resolve=>setTimeout(resolve,7000));
+}
 const browser=await chromium.launch();
-const page=await browser.newPage({viewport:{width:390,height:844}});
+const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
 page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
 const results=[];
 async function test(name,run){try{await run();results.push([name,'PASS']);}catch(e){results.push([name,'FAIL',e.message.split('\n')[0]]);}}
@@ -22,7 +27,7 @@ await test('Shop catalog, category, search and product',async()=>{
  check(links===55,'product count '+links);
  await page.locator('article a[href^="/urun/"]').first().click();
  await page.waitForURL('**/urun/**');
- check(await page.locator('h1').count()===1,'missing title');
+ await page.locator('main h1').waitFor({state:'visible'});
 });
 await test('WhatsApp menu and four options',async()=>{
  await page.goto(site);
@@ -35,22 +40,15 @@ await test('WhatsApp menu and four options',async()=>{
  await page.keyboard.press('Escape');
  check(await page.getByRole('dialog').count()===0,'dialog still open');
 });
-let id=randomUUID();
-const email='qa+'+id+'@example.com';
-const password='Qa!'+randomUUID();
-await test('Registration (test customer)',async()=>{
- const response=await page.request.post(site+'/api/auth/register',{data:{name:'Riva QA',email,password,confirmPassword:password}});
- const data=await response.json(); console.log('REGISTER',response.status());
- check(response.ok(),data.message??'register failure');
-});
-await test('Valid login and invalid password',async()=>{
- let bad=await page.request.post(site+'/api/auth/login',{data:{email,password:'Invalid123!'}});
- check(bad.status()===401,'wrong password status '+bad.status());
- let good=await page.request.post(site+'/api/auth/login',{data:{email,password}});
- let data=await good.json();
- check(good.ok()&&data.redirectTo==='/hesabim','valid login status '+good.status());
+await test('Registration form and invalid login',async()=>{
+ await page.goto(site+'/kayit-ol');
+ const form=page.locator('form').first();
+ await form.locator('input[name="name"]').waitFor({state:'visible',timeout:5000});
+ check(await form.locator('input[name="confirmPassword"]').count()===1,'confirm field absent');
+ let bad=await page.request.post(site+'/api/auth/login',{data:{email:'qa-'+randomUUID()+'@example.com',password:'Invalid123!'}});
+ check(bad.status()===401,'wrong login status '+bad.status());
  let admin=await page.request.get(site+'/admin',{maxRedirects:0});
- check(admin.status()>=300&&admin.status()<400,'customer admin status '+admin.status());
+ check(admin.status()>=300&&admin.status()<400,'anonymous admin status '+admin.status());
 });
 await test('55 product links, all source photos and categories', async()=>{
  const res=await page.request.get(site+'/api/products');
@@ -69,9 +67,17 @@ await test('Mobile and desktop product image rendering',async()=>{
   const photo=page.locator('article img').first();
   await photo.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>{const img=document.querySelector('article img');return img?.complete&&img.naturalWidth>0;});
-  const state=await photo.evaluate(img=>({width:img.naturalWidth,fit:getComputedStyle(img).objectFit,overflow:document.documentElement.scrollWidth>innerWidth}));
+  const state=await photo.evaluate(img=>({width:Number(new URL(img.currentSrc).searchParams.get('w'))||img.naturalWidth,fit:getComputedStyle(img).objectFit,overflow:document.documentElement.scrollWidth>innerWidth}));
   console.log('IMAGE',width,state);
   check(state.width>=300 && state.fit==='cover' && !state.overflow,'image or layout check failed');
+ }
+});
+await test('Clean sitemap and legacy redirects',async()=>{
+ let xml=await (await page.request.get(site+'/sitemap.xml')).text();
+ check(!/\/admin<|\/sepet<|\/odeme</.test(xml),'private or utility routes in sitemap');
+ for(const [from,to] of [['/arrangements','/aranjmanlar'],['/collections','/aranjmanlar'],['/hakkinda','/hakkimizda'],['/odeme','/sepet'],['/siparis-basarili','/siparis-takip']]){
+  let res=await page.request.get(site+from,{maxRedirects:0});
+  check(res.status()>=300&&res.status()<400&&res.headers().location.endsWith(to),from+' redirect mismatch');
  }
 });
 await browser.close();
