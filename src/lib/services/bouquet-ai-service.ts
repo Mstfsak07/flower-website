@@ -217,28 +217,28 @@ function buildArrangement(locale: BouquetBriefInput["locale"], brief: string) {
   if (normalizedBrief.includes("romantik") || normalizedBrief.includes("kirmizi") || normalizedBrief.includes("yildonumu")) {
     return {
       arrangementItems: [
-        { flower: "Gül", quantity: 4, purpose: "Ana romantik odagi kurar." },
-        { flower: "Papatya", quantity: 2, purpose: "Buketi yumusatir ve daha icten bir his verir." },
-        { flower: "Okaliptüs", quantity: 3, purpose: "Yesil hareket ve derinlik ekler." },
+        { flower: "Gül", quantity: 4, purpose: "Ana romantik odağı kurar." },
+        { flower: "Papatya", quantity: 2, purpose: "Buketi yumuşatır ve daha içten bir his verir." },
+        { flower: "Okaliptüs", quantity: 3, purpose: "Yeşil hareket ve derinlik ekler." },
       ],
       effectNotes: [
-        "Gül miktarini arttirmak aranjmani daha premium ve net romantik yapar.",
-        "Papatya eklemek buketi daha sicak, daha samimi ve daha yumuşak hissettirir.",
-        "Okaliptüs gibi yesillikler formu acar ve buketin nefes almasini saglar.",
+        "Gül sayısını artırmak romantik etkiyi güçlendirir.",
+        "Papatya eklemek buketi daha sıcak, daha samimi ve daha yumuşak hissettirir.",
+        "Okaliptüs bukete ferahlık katar.",
       ],
     };
   }
 
   return {
     arrangementItems: [
-      { flower: "Papatya", quantity: 4, purpose: "Bukete ferah ve acik bir siluet verir." },
-      { flower: "Gül", quantity: 2, purpose: "Fazla agirlastirmadan premium vurgu ekler." },
+      { flower: "Papatya", quantity: 4, purpose: "Bukete ferah ve açık bir siluet verir." },
+      { flower: "Gül", quantity: 2, purpose: "Fazla ağırlaştırmadan premium vurgu ekler." },
       { flower: "Lavanta", quantity: 3, purpose: "Daha sakin ve rafine bir ton kurar." },
     ],
     effectNotes: [
-      "Papatya arttikca aranjman daha hafif ve dogal hissettirir.",
-      "Az miktarda gül, buketin deger algisini yukari ceker ama onu sertlestirmez.",
-      "Lavanta eklendiginde duygu daha sakin, zarif ve modern bir yone kayar.",
+      "Papatya arttıkça aranjman daha hafif ve doğal hissettirir.",
+      "Birkaç gül bukete zarif bir vurgu katar.",
+      "Lavanta daha sakin bir hava verir.",
     ],
   };
 }
@@ -297,19 +297,19 @@ async function buildFallbackResult(input: BouquetBriefInput): Promise<BouquetBri
   }
 
   return {
-    title: "Magazaya Gore Ozel Buket Yonlendirmesi",
+    title: "Sana Özel Buket Önerisi",
     summary:
-      "Tarifini magazadaki uygun urunle eslestirip onun etrafina sap bazli bir aranjman plani kurdum; boylece sonuc hazir degil, ozenli hissettirir.",
+      "Tarifine en yakın tasarımı seçip çevresine uyumlu çiçekler ekledim.",
     mood: normalizedBrief.includes("romantik") ? "Romantik ve rafine" : "Zarif ve karakterli",
-    palette: normalizedBrief.includes("kirmizi") ? ["Derin kirmizi", "Kirli beyaz", "Zeytin yesili"] : ["Krem", "Pudra", "Yumusak yesil"],
-    flowerNotes: ["Odak cicekler", "Dengeleyen yumusak saplar", "Taze yesil hareket"],
-    wrappingStyle: "Mat dokulu kagit ve temiz elde baglanmis sunum.",
-    cardMessage: "Bu buketin sana ozel ve dusunceli hissettirmesini istedim.",
+    palette: normalizedBrief.includes("kirmizi") ? ["Derin kırmızı", "Kirli beyaz", "Zeytin yeşili"] : ["Krem", "Pudra", "Yumuşak yeşil"],
+    flowerNotes: ["Odak çiçekler", "Dengeleyen yumuşak saplar", "Taze yeşillikler"],
+    wrappingStyle: "Mat dokulu kâğıt ve elde bağlanmış bir buket.",
+    cardMessage: "Bu buketi seni düşünerek seçtim.",
     recommendedProductSlug: heroProduct.slug,
     arrangementItems: arrangement.arrangementItems,
     effectNotes: arrangement.effectNotes,
     floristComment:
-      "Ben burada once magazadaki guclu bir urunu temel alir, sonra destekleyici saplari daha kucuk adetlerle etrafina kurardim. Bu denge buketi premium tutar ama kalabaliklastirmaz.",
+      "Ana çiçeği öne çıkarmak için diğer çiçekleri daha az sayıda kullanabilirsin.",
   };
 }
 

@@ -1,3 +1,6 @@
+import { pageMetadata } from "@/lib/page-metadata";
+export const metadata = pageMetadata("/toptan", "Antalya’da Toptan Çiçek ve Teklif",
+  "İşletmeniz, düğününüz veya etkinliğiniz için toptan çiçek seçeneklerini inceleyin. Tarih ve miktar bilgisiyle teklif isteyin.");
 import { WholesalePage } from "@/components/botanical/wholesale-page";
 import { getLocale } from "@/lib/i18n";
 import { getWholesaleCatalog, parseWholesaleCatalogQuery } from "@/lib/services/wholesale-catalog-service";

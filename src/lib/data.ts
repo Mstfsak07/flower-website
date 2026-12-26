@@ -25,9 +25,9 @@ export const siteSettings: SiteSettings = {
   facebook: "https://facebook.com/rivacicekantalya",
   deliveryCutoffHour: 15,
   defaultDeliveryFee: 120,
-  seoTitle: "Riva Çiçekçilik | Yerel cicekciden premium siparis deneyimi",
+  seoTitle: "Riva Çiçekçilik | Antalya Kepez Çiçek Atölyesi",
   seoDescription:
-    "Buket, premium aranjman, saksi cicegi ve etkinlik tasarimlari icin Riva Çiçekçilik'ten dogrudan siparis.",
+    "Buket, aranjman, saksı çiçeği ve etkinlik tasarımları için Riva Çiçekçilik ile iletişime geçin.",
 };
 
 export const heroSlides: HeroSlide[] = [

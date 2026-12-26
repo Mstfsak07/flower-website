@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowRight, LoaderCircle, Sparkles, WandSparkles } from "lucide-react";
 
-import { ProductCard } from "@/components/product-card";
+import { BotanicalProductCard as ProductCard } from "@/components/botanical/catalog";
 import { getLocalizedProduct } from "@/lib/data";
 import type { Locale } from "@/lib/locale";
 import type { Product } from "@/lib/types";
@@ -61,38 +61,37 @@ type CopySet = {
 
 const copy: Record<Locale, CopySet> = {
   tr: {
-    eyebrow: "Ne Istedigini Anlat",
-    title: "Tarifinden Ozel Buket Onerisi Uretelim",
-    description:
-      "Renkleri, duyguyu, vesileyi veya aklindaki genel havayi yaz. Sistem bunu magazadaki bir urunle eslestirip sap bazli aranjman onerisi kursun.",
+    eyebrow: "Nasıl bir buket istersin?",
+    title: "Tarifine göre bir buket önerelim",
+    description: "Renkleri, duyguyu ve buketi hangi vesileyle göndereceğini yaz.",
     textareaLabel: "Tarifin",
-    textareaPlaceholder: "Ornek: Romantik ama fazla agir olmayan, kirmizi tonlarda, premium hisli bir buket istiyorum.",
+    textareaPlaceholder: "Kırmızı tonlarda, romantik ve sade bir buket istiyorum.",
     occasionLabel: "Vesile",
-    occasionPlaceholder: "Dogum gunu, yildonumu, tesekkur...",
-    budgetLabel: "Butce",
-    budgetPlaceholder: "Ornek: 1500 TL civari",
-    submit: "Oneri Hazirla",
-    loading: "Yorumlaniyor",
-    fallbackNote: "Metin Gemini ile yorumlanir. Sonucta tek urun onerisi ve sap bazli aranjman recetesi gelir.",
-    ideaTitle: "Onerilen Konsept",
+    occasionPlaceholder: "Doğum günü, yıl dönümü, teşekkür…",
+    budgetLabel: "Bütçe",
+    budgetPlaceholder: "Aklındaki tutarı yazabilirsin",
+    submit: "Öneri Hazırla",
+    loading: "Hazırlanıyor",
+    fallbackNote: "Çiçek seçimi ve fiyat için atölyemizle görüşebilirsin.",
+    ideaTitle: "Önerilen Tasarım",
     mood: "Hava",
     palette: "Renk Paleti",
-    flowerNotes: "Cicek Notlari",
+    flowerNotes: "Çiçek Notları",
     wrappingStyle: "Sunum",
-    cardMessage: "Kart Mesaji",
-    recommended: "Onerilen Urun",
-    recipe: "Aranjman Recetesi",
-    effectNotes: "Bunu Eklersek Ne Katar?",
-    floristComment: "Florist Notu",
-    invalidKey: "Gemini API anahtari gecersiz gorunuyor; sistem yerel fallback kullaniyor.",
-    emptyTitle: "Tarifini gir, sonuc burada gelsin",
-    emptyText: "AI yorumundan sonra magazadan tek urun onerisi, sap adetleri ve buketin verecegi his burada gosterilecek.",
+    cardMessage: "Kart Mesajı",
+    recommended: "Önerilen Ürün",
+    recipe: "Aranjman Tarifi",
+    effectNotes: "Bu Çiçekler Ne Katar?",
+    floristComment: "Çiçekçinin Notu",
+    invalidKey: "Öneriyi mevcut koleksiyonumuza göre hazırladık.",
+    emptyTitle: "Tarifini bekliyoruz",
+    emptyText: "Önerilen çiçekler, adetleri ve tasarım burada görünecek.",
     examples: [
-      "Kirmizi tonlarda romantik bir yildonumu buketi",
-      "Beyaz ve yesil agirlikli sade ama premium ofis hediyesi",
-      "Mor-lila tonlarda zarif ve modern dogum gunu aranjmani",
+      "Kırmızı tonlarda romantik bir yıl dönümü buketi",
+      "Beyaz ve yeşil ağırlıklı sade bir ofis hediyesi",
+      "Mor ve lila tonlarında modern bir doğum günü aranjmanı",
     ],
-    apiError: "Oneri hazirlanamadi. Tarifini biraz daha netlestirip tekrar dene.",
+    apiError: "Öneri hazırlanamadı. Tarifini biraz daha netleştirip tekrar dene.",
   },
   en: {
     eyebrow: "Describe What You Want",
@@ -107,7 +106,7 @@ const copy: Record<Locale, CopySet> = {
     budgetPlaceholder: "Example: Around 1500 TRY",
     submit: "Generate Suggestion",
     loading: "Interpreting brief",
-    fallbackNote: "Text is interpreted with Gemini. The result includes one product suggestion and a stem-based arrangement recipe.",
+    fallbackNote: "Contact us to confirm availability and price.",
     ideaTitle: "Suggested Concept",
     mood: "Mood",
     palette: "Color Palette",
@@ -118,7 +117,7 @@ const copy: Record<Locale, CopySet> = {
     recipe: "Arrangement Recipe",
     effectNotes: "What Each Addition Changes",
     floristComment: "Florist Note",
-    invalidKey: "The Gemini API key appears invalid, so the system is using a local fallback.",
+    invalidKey: "The suggestion uses our current collection.",
     emptyTitle: "Enter your brief to see the result here",
     emptyText: "After the AI interpretation, you will see one store product, a practical arrangement recipe, and notes about the feeling each addition creates.",
     examples: [
@@ -232,7 +231,7 @@ export function BouquetAiPlayground({ locale, products }: { locale: Locale; prod
           </div>
 
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-xs leading-6 text-white/45">{t.fallbackNote}</p>
+            <p className="text-xs leading-6 text-white/75">{t.fallbackNote}</p>
             <button
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#d4af37] px-6 py-3 text-sm font-semibold text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
               disabled={isPending || brief.trim().length < 10}
@@ -258,7 +257,7 @@ export function BouquetAiPlayground({ locale, products }: { locale: Locale; prod
             </div>
 
             <div className="rounded-[1.8rem] border border-white/10 bg-white/5 p-5">
-              <div className="mb-4 text-xs uppercase tracking-[0.2em] text-white/45">{t.recommended}</div>
+              <div className="mb-4 text-xs uppercase tracking-[0.2em] text-white/75">{t.recommended}</div>
               <div className="grid gap-3">
                 {products.slice(0, 3).map((product) => {
                   const localizedProduct = getLocalizedProduct(product, locale);
@@ -270,7 +269,7 @@ export function BouquetAiPlayground({ locale, products }: { locale: Locale; prod
                     >
                       <div>
                         <div className="font-medium text-white">{localizedProduct.name}</div>
-                        <div className="mt-1 text-xs text-white/45">{localizedProduct.shortDescription}</div>
+                        <div className="mt-1 text-xs text-white/75">{localizedProduct.shortDescription}</div>
                       </div>
                       <ArrowRight className="size-4 shrink-0 text-[#f3d98b]" />
                     </Link>
@@ -289,18 +288,18 @@ export function BouquetAiPlayground({ locale, products }: { locale: Locale; prod
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-                <div className="text-xs uppercase tracking-[0.2em] text-white/45">{t.mood}</div>
+                <div className="text-xs uppercase tracking-[0.2em] text-white/75">{t.mood}</div>
                 <div className="mt-3 text-lg text-white">{result.mood}</div>
               </div>
               <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-                <div className="text-xs uppercase tracking-[0.2em] text-white/45">{t.wrappingStyle}</div>
+                <div className="text-xs uppercase tracking-[0.2em] text-white/75">{t.wrappingStyle}</div>
                 <div className="mt-3 text-sm leading-7 text-white/76">{result.wrappingStyle}</div>
               </div>
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-                <div className="text-xs uppercase tracking-[0.2em] text-white/45">{t.palette}</div>
+                <div className="text-xs uppercase tracking-[0.2em] text-white/75">{t.palette}</div>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {result.palette.map((tone) => (
                     <span
@@ -313,7 +312,7 @@ export function BouquetAiPlayground({ locale, products }: { locale: Locale; prod
                 </div>
               </div>
               <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-                <div className="text-xs uppercase tracking-[0.2em] text-white/45">{t.flowerNotes}</div>
+                <div className="text-xs uppercase tracking-[0.2em] text-white/75">{t.flowerNotes}</div>
                 <ul className="mt-4 space-y-2 text-sm text-white/76">
                   {result.flowerNotes.map((note) => (
                     <li key={note}>• {note}</li>
@@ -324,7 +323,7 @@ export function BouquetAiPlayground({ locale, products }: { locale: Locale; prod
 
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-                <div className="text-xs uppercase tracking-[0.2em] text-white/45">{t.recipe}</div>
+                <div className="text-xs uppercase tracking-[0.2em] text-white/75">{t.recipe}</div>
                 <div className="mt-4 space-y-3">
                   {result.arrangementItems.map((item) => (
                     <div key={`${item.flower}-${item.quantity}`} className="rounded-[1rem] border border-white/8 bg-black/15 px-4 py-3">
@@ -337,7 +336,7 @@ export function BouquetAiPlayground({ locale, products }: { locale: Locale; prod
                 </div>
               </div>
               <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-                <div className="text-xs uppercase tracking-[0.2em] text-white/45">{t.effectNotes}</div>
+                <div className="text-xs uppercase tracking-[0.2em] text-white/75">{t.effectNotes}</div>
                 <ul className="mt-4 space-y-3 text-sm leading-6 text-white/76">
                   {result.effectNotes.map((note) => (
                     <li key={note}>• {note}</li>
@@ -348,18 +347,18 @@ export function BouquetAiPlayground({ locale, products }: { locale: Locale; prod
 
             <div className="grid gap-4 lg:grid-cols-2">
               <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-                <div className="text-xs uppercase tracking-[0.2em] text-white/45">{t.cardMessage}</div>
+                <div className="text-xs uppercase tracking-[0.2em] text-white/75">{t.cardMessage}</div>
                 <p className="mt-4 text-lg leading-8 text-white">{result.cardMessage}</p>
               </div>
               <div className="rounded-[1.6rem] border border-white/10 bg-white/5 p-5">
-                <div className="text-xs uppercase tracking-[0.2em] text-white/45">{t.floristComment}</div>
+                <div className="text-xs uppercase tracking-[0.2em] text-white/75">{t.floristComment}</div>
                 <p className="mt-4 text-sm leading-7 text-white/76">{result.floristComment}</p>
               </div>
             </div>
 
             <div>
               <div className="mb-4 text-xs uppercase tracking-[0.2em] text-[#f3d98b]">{t.recommended}</div>
-              {recommendedProduct ? <ProductCard locale={locale} product={recommendedProduct} /> : null}
+              {recommendedProduct ? <div className="rounded-3xl bg-[#fcf9f4] p-4"><ProductCard locale={locale} product={recommendedProduct}/></div> : null}
             </div>
           </div>
         )}

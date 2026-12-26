@@ -6,9 +6,8 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as unknown;
     const result = await generateBouquetBrief(body);
-    return NextResponse.json(result);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "UNKNOWN_ERROR";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({...result, warning:undefined});
+  } catch {
+    return NextResponse.json({ error: "Öneri hazırlanamadı. Lütfen tekrar deneyin." }, { status: 400 });
   }
 }

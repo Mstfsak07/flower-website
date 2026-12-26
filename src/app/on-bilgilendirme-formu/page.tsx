@@ -2,11 +2,9 @@ import { BusinessDetails } from "@/components/business-details";
 import { LegalLayout, LegalSection } from "@/components/legal-layout";
 import { getLocale } from "@/lib/i18n";
 
-export const metadata = {
-  title: "Ön Bilgilendirme Formu | Riva Çiçekçilik",
-  description: "Çiçek siparişinizi onaylamadan önce satıcı bilgilerini, toplam fiyatı, teslimat koşullarını ve iade sürecini inceleyin.",
-  alternates: {canonical:"/on-bilgilendirme-formu"},
-};
+import { pageMetadata } from "@/lib/page-metadata";
+export const metadata = pageMetadata("/on-bilgilendirme-formu", "Sipariş Öncesi Bilgilendirme Formu",
+  "Çiçek siparişinizi onaylamadan önce satıcı bilgilerini, toplam fiyatı, teslimat koşullarını ve iade sürecini inceleyin.");
 
 export default async function Page() {
   const locale = await getLocale();
