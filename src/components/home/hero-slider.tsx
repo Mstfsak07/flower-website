@@ -22,7 +22,7 @@ import type { Locale } from "@/lib/locale";
 import { displayPrice } from "@/lib/flower-prices";
 import type { HeroSlide } from "@/lib/types";
 
-const whatsappBase = "https://wa.me/905316442880";
+import { whatsappBase } from "@/lib/site-config";
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
 function subscribeToReducedMotion(onStoreChange: () => void) {

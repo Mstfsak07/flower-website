@@ -1,4 +1,5 @@
 "use client";
+import { whatsappLink } from "@/lib/site-config";
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, MessageCircle, Phone, X } from "lucide-react";
@@ -63,11 +64,11 @@ export function WhatsAppOrder({locale,path,item,closed=false}:{locale:Locale;pat
           onClick={()=>{setChoice(i);setDraft(message);}} className="min-h-11 rounded-xl border border-stone-200 px-2 text-xs font-semibold aria-pressed:border-[#286446] aria-pressed:bg-[#eaf5ec] aria-pressed:text-[#174c37]">{label}</button>)}</div>
         <textarea aria-label={tr?"Sipariş mesajı":"Order message"} maxLength={800} rows={4} className="mt-4 w-full resize-y rounded-xl border border-stone-300 p-3 text-base leading-6 focus:outline-[#286446]" value={draft} onChange={e=>setDraft(e.target.value)}/>
         {product && <p className="mt-1 text-xs text-stone-600">{tr?"Ürün bağlantısı mesaja eklenecek.":"The product link will be included."}</p>}
-        <a target="_blank" rel="noopener noreferrer" aria-disabled={!draft.trim()} href={draft.trim() ? "https://wa.me/905316442880?text="+encodeURIComponent(text) : undefined} className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#196844] text-sm font-bold text-white aria-disabled:opacity-50">{tr?"WhatsApp’ta aç":"Open WhatsApp"} <ArrowUpRight size={17}/></a>
+        <a target="_blank" rel="noopener noreferrer" aria-disabled={!draft.trim()} href={draft.trim() ? whatsappLink(text) : undefined} className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#28573e] text-sm font-bold text-white aria-disabled:opacity-50">{tr?"WhatsApp’ta aç":"Open WhatsApp"} <ArrowUpRight size={17}/></a>
       </div>
     </section>}
     <button ref={toggle} type="button" onClick={()=>setOpen(v=>!v)} aria-label={title} aria-expanded={open} aria-controls={open?"wa-order":undefined}
-      className="relative grid size-14 place-items-center rounded-full bg-[#138553] text-white shadow-[0_8px_24px_#14532d40] ring-2 ring-white transition-transform hover:scale-105">
+      className="relative grid size-14 place-items-center rounded-full bg-[#28573e] text-white shadow-[0_8px_24px_#14532d40] ring-2 ring-white transition-transform hover:scale-105">
       {!open && <span aria-hidden className="absolute inset-1 rounded-full bg-emerald-500/40 motion-safe:animate-[ping_2.6s_ease-out_infinite]"/>}
       {open ? <X/> : <><MessageCircle className="relative" size={34} strokeWidth={1.9}/><Phone className="absolute" size={15} fill="currentColor"/></>}
     </button>

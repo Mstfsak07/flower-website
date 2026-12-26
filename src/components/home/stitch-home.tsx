@@ -1,6 +1,6 @@
 "use client";
 
-import { localizedLegalLinks } from "@/lib/site-config";
+import { localizedLegalLinks, whatsappBase } from "@/lib/site-config";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -14,13 +14,11 @@ import {
   MessageCircle,
   Phone,
   Search,
-  ShoppingBag,
   Sparkles,
   Store,
   Truck,
 } from "lucide-react";
 
-import { useStore } from "@/components/providers/store-provider";
 import { useAuth } from "@/components/providers/auth-provider";
 import type { Product } from "@/lib/types";
 import { available } from "@/lib/flower-stock";
@@ -31,11 +29,10 @@ import { HomeHeroSlider, homeHeroSlides, type HomeHeroSlide } from "@/components
 import { notoSerif as serif, plusJakartaSans as sans } from "@/lib/fonts";
 import type { Locale } from "@/lib/locale";
 
-const whatsappBase = "https://wa.me/905316442880";
 
 
 
-function HomeHeader({ count, locale }: { count: number; locale: Locale }) {
+function HomeHeader({ locale }: { locale: Locale }) {
   const { user } = useAuth();
   const tr = locale === "tr";
   return (
@@ -60,7 +57,6 @@ function HomeHeader({ count, locale }: { count: number; locale: Locale }) {
             <Link aria-label="Ara" className="grid size-10 place-items-center rounded-full text-[#59413e] transition hover:bg-[#f5efeb] hover:text-[#881414]" href="/arama"><Search className="size-[18px]" /></Link>
             <Link className="hidden rounded-full bg-[#315944] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#254936] md:inline-flex xl:hidden" href="/toptan">{tr ? "Toptan Çiçek" : "Wholesale"}</Link>
             <Link className="hidden rounded-full border border-[#d9c7bd] bg-white px-4 py-2.5 text-xs font-extrabold text-[#7d211d] md:inline-flex" href={user ? "/hesabim" : "/giris"}>{user ? (tr ? "Hesabım" : "Account") : (tr ? "Giriş / Kayıt" : "Sign in / Register")}</Link>
-            <Link aria-label={`${tr ? "Sepet" : "Cart"}, ${count}`} className="inline-flex items-center gap-2 rounded-full bg-[#881414] px-4 py-2.5 text-xs font-bold text-white" href="/sepet"><ShoppingBag className="size-[17px]" /><span>{tr ? "Sepet" : "Cart"}</span>{count > 0 ? <span className="grid size-[18px] place-items-center rounded-full bg-[#2d4233] text-[10px]">{count}</span> : null}</Link>
           </div>
         </div>
       </header>
@@ -90,14 +86,12 @@ export function StitchHome({ locale, items }: { locale: Locale; items: Product[]
       url: "/urun/" + lead.slug,
     } : undefined,
   });
-  const { cart, hydrated } = useStore();
   const tr = locale === "tr";
-  const count = hydrated ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
 
 
   return (
     <div className={`${sans.className} min-h-screen bg-[#fcf9f4] pb-20 text-[#221a1a] md:pb-0`}>
-      <HomeHeader count={count} locale={locale} />
+      <HomeHeader locale={locale} />
 
       <HomeHeroSlider slides={slides} locale={locale} />
 

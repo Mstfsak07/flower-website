@@ -1,4 +1,5 @@
 "use client";
+import { whatsappLink } from "@/lib/site-config";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -38,7 +39,7 @@ export function AskPrice({product, locale}: {product: Product; locale: Locale}) 
       <p className="text-[11px] font-semibold text-[#73635b]">{tr ? "Fiyat" : "Price"}</p>
       <p className="text-lg font-extrabold tabular-nums text-[#8f2721] sm:text-xl">{price}</p>
     </div>}
-    <a href={"https://wa.me/905316442880?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer"
+    <a href={whatsappLink(text)} target="_blank" rel="noopener noreferrer"
       aria-label={label + " · " + product.name + (tr ? " için WhatsApp'tan bilgi al" : " · Enquire on WhatsApp")}
       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#28573e] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173e2b] sm:text-sm">
       <MessageCircle size={16} aria-hidden />{label}

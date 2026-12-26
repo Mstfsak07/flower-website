@@ -1,4 +1,5 @@
 "use client";
+import { whatsappLink } from "@/lib/site-config";
 
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -112,7 +113,7 @@ export function OrderTrackView({ locale = "tr" }: { locale?: Locale }) {
         </button>
         {Object.keys(form.formState.errors).length > 0 && <p role="alert">{locale === "tr" ? "Sipariş numarasını ve iletişim bilginizi kontrol edin." : "Check the order number and contact information."}</p>}
         <a className="block rounded-full bg-[#28573e] px-5 py-3 text-center text-sm font-semibold text-white" target="_blank" rel="noopener noreferrer"
-          href={"https://wa.me/905316442880?text=" + encodeURIComponent(locale === "tr" ? "Merhaba, WhatsApp üzerinden verdiğim siparişin durumunu öğrenebilir miyim?" : "Hello, can I check my WhatsApp order?")}>
+          href={whatsappLink(locale === "tr" ? "Merhaba, WhatsApp üzerinden verdiğim siparişin durumunu öğrenebilir miyim?" : "Hello, can I check my WhatsApp order?")}>
           {locale === "tr" ? "WhatsApp siparişimin durumunu sor" : "Check my WhatsApp order"}
         </a>
       </form>

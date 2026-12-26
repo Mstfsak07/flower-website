@@ -67,6 +67,11 @@ export function getWhatsAppNumber() {
   return getSiteConfigValue("whatsapp", getSiteConfigValue("phone", ""));
 }
 
+export const whatsappBase = "https://wa.me/" + getWhatsAppNumber().replace(/\D/g, "");
+export function whatsappLink(message: string) {
+  return whatsappBase + "?text=" + encodeURIComponent(message);
+}
+
 export function getRefundEmail() {
   return getSiteConfigValue("refundEmail", getContactEmail());
 }
