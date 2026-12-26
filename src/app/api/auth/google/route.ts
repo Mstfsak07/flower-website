@@ -6,7 +6,7 @@ import { env } from "@/lib/env";
 
 export async function POST(request: Request) {
   if (!env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
-    return apiError("Google ile giriş henüz yapılandırılmadı.", 503);
+    return apiError("Google ile giriş şu anda kullanılamıyor.", 503);
   }
 
   const payload = await safeJson<{ credential?: string }>(request);

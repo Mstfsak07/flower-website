@@ -10,7 +10,7 @@ export async function POST(request: Request) {
 
   const parsed = authRegisterSchema.safeParse(payload.data);
   if (!parsed.success) {
-    return apiError("Kayit bilgileri gecersiz.", 400, parsed.error.flatten());
+    return apiError("Kayıt bilgileri geçersiz.", 400, parsed.error.flatten());
   }
 
   const result = await registerCustomerAccount(parsed.data);
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
 
   return apiOk(
     {
-      message: "Dogrulama e-postasi gonderildi.",
+      message: "Hesabınız oluşturuldu.",
       redirectTo: "/hesabim",
       user: result.user,
     },

@@ -9,6 +9,7 @@ export default defineConfig({
   },
   test: {
     exclude: [
+      ".qa/**",
       "tests/e2e/**",
       "**/tests/e2e/**",
       "Flower_Platform/**",

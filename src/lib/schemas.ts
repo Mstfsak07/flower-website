@@ -20,7 +20,7 @@ export const authRegisterSchema = z
   .object({
     name: z.string().min(2).max(120).trim(),
     email: z.string().email().max(254).trim().toLowerCase(),
-    phone: z.string().min(10).max(20).trim().optional(),
+    phone: z.string().trim().pipe(z.union([z.literal(""),z.string().min(10).max(20)])).transform(value => value || undefined).optional(),
     password: z
       .string()
       .min(8)

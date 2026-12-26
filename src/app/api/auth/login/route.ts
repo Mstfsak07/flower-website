@@ -15,7 +15,7 @@ export async function POST(request: Request) {
 
   const parsed = authLoginSchema.safeParse(payload.data);
   if (!parsed.success) {
-    return apiError("Gecersiz giris bilgileri.", 400, parsed.error.flatten());
+    return apiError("Geçersiz giriş bilgileri.", 400, parsed.error.flatten());
   }
 
   const { email, password, redirectTo } = parsed.data;
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     (await provisionAdminAccount(email, password));
 
   if (!user) {
-    return apiError("E-posta veya sifre hatali.", 401);
+    return apiError("E-posta veya şifre hatalı.", 401);
   }
 
   await setAuthSession(createAuthSession(user));
