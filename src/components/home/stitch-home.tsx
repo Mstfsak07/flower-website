@@ -25,7 +25,7 @@ import { useStore } from "@/components/providers/store-provider";
 import { useAuth } from "@/components/providers/auth-provider";
 import type { Product } from "@/lib/types";
 import { available } from "@/lib/flower-stock";
-import { displayPrice } from "@/lib/flower-prices";
+import { displayPrice, salePrice } from "@/lib/flower-prices";
 import { getProductsByCategory, getCategoriesByGroup, getLocalizedCategory } from "@/lib/data";
 import { BotanicalProductCard, FlowerImage } from "@/components/botanical/catalog";
 import { HomeHeroSlider, homeHeroSlides, type HomeHeroSlide } from "@/components/home/hero-slider";
@@ -87,7 +87,7 @@ export function StitchHome({ locale, items }: { locale: Locale; items: Product[]
       imageAlt: {tr:lead.name, en:lead.nameEn || lead.name},
       imageUrl: lead.images[0].imageUrl,
       badge: {tr:"Öne çıkan",en:"Featured"},
-      action: {tr:displayPrice(lead.basePrice,"tr"),en:displayPrice(lead.basePrice,"en")},
+      action: {tr:displayPrice(salePrice(lead) ?? 0,"tr"),en:displayPrice(salePrice(lead) ?? 0,"en")},
       url: "/urun/" + lead.slug,
     } : undefined,
   });

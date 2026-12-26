@@ -372,7 +372,7 @@ async function generateWithGemini(input: BouquetBriefInput): Promise<BouquetBrie
   const catalogSummary = products
     .map((product) => {
       const localized = getLocalizedProduct(product, input.locale);
-      return `${product.slug}: ${localized.name} | ${localized.shortDescription} | ${product.basePrice} TRY`;
+      return `${product.slug}: ${localized.name} | ${localized.shortDescription} | ${product.basePrice > 0 ? product.basePrice + " TRY" : "Ask for price"}`;
     })
     .join("\n");
 
@@ -446,7 +446,7 @@ async function generateWithOpenAI(input: BouquetBriefInput): Promise<BouquetBrie
   const catalogSummary = products
     .map((product) => {
       const localized = getLocalizedProduct(product, input.locale);
-      return `${product.slug}: ${localized.name} | ${localized.shortDescription} | ${product.basePrice} TRY`;
+      return `${product.slug}: ${localized.name} | ${localized.shortDescription} | ${product.basePrice > 0 ? product.basePrice + " TRY" : "Ask for price"}`;
     })
     .join("\n");
 

@@ -54,6 +54,7 @@ export async function POST(request: Request) {
     const uploads: {key:string;value:string}[] = [];
     let next: Product;
     if (input.action === "save") {
+      if (input.confirmed && !input.price) return fail("Onay için bir fiyat girin.");
       const category = categories.find(c => c.slug === input.tags[0] && c.group === "type");
       if (!category || input.tags.some(tag => !categories.some(c => c.slug === tag))) return fail("Geçersiz kategori.");
       if (new Set(input.photos).size !== input.photos.length) return fail("Görsel tekrar ediyor.");
@@ -84,6 +85,7 @@ export async function POST(request: Request) {
         name:input.name, nameEn:input.nameEn || input.name,
         categoryId:category.id, catalogTags:[...new Set(input.tags)], shortDescription:category.name,
         description:input.description, images, quoteOnly:true, confirmedPrice:input.confirmed && input.price !== null,
+        approvedPrice: input.confirmed && input.price ? input.price / 100 : undefined,
         basePrice:(input.price ?? 0)/100, costPrice:current?.costPrice ?? 0,
         stockTracking:input.quantity !== null, stockQuantity:input.quantity ?? 0, stockClosed:input.closed,
         isActive:current?.isActive ?? true, isFeatured:input.featured,

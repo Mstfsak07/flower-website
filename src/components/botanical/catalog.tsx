@@ -7,7 +7,7 @@ import { MessageCircle, Search } from "lucide-react";
 import { available } from "@/lib/flower-stock";
 import sources from "../../../tools/flower-catalog/sources.json";
 import { getCategoriesByGroup, getLocalizedCategory, getLocalizedProduct, getProductsByCategory } from "@/lib/data";
-import { displayPrice } from "@/lib/flower-prices";
+import { displayPrice, salePrice } from "@/lib/flower-prices";
 import type { Locale } from "@/lib/locale";
 import type { Product } from "@/lib/types";
 
@@ -26,19 +26,20 @@ export function FlowerImage({ src, alt, sizes }: { src: string; alt: string; siz
 export function AskPrice({product, locale}: {product: Product; locale: Locale}) {
   const tr = locale === "tr";
   if (!available(product)) return <p className="mt-3 rounded-full bg-stone-200 px-4 py-2 text-sm font-bold text-stone-700">{tr ? "Stokta yok" : "Out of stock"}</p>;
-  const hasPrice = product.basePrice > 0;
-  const price = displayPrice(product.basePrice, locale);
-  const label = product.availabilityUnknown ? (tr ? "Stok sor" : "Check stock") : hasPrice ? "WhatsApp" : price;
+  const amount = salePrice(product);
+  const hasPrice = amount !== null;
+  const price = displayPrice(amount ?? 0, locale);
+  const label = !hasPrice ? price : product.availabilityUnknown ? (tr ? "Stok Sor" : "Check stock") : "WhatsApp";
   const text = product.availabilityUnknown ? (tr ? `Merhaba, ${product.name} (${product.sku}) stokta var mı? Güncel fiyatını öğrenebilir miyim?` : `Hello, is ${product.name} (${product.sku}) available and what is the current price?`) : tr
     ? `Merhaba, ${product.name} (${product.sku}) için ${hasPrice ? price + " fiyatını ve teslimat saatini teyit edebilir miyiz?" : "fiyat ve teslimat bilgisi alabilir miyim?"}`
     : `Hello, could you confirm ${hasPrice ? "the " + price + " price" : "the price"} and delivery options for ${product.name} (${product.sku})?`;
   return <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-2">
     {hasPrice && <div>
-      <p className="text-[11px] font-semibold text-[#73635b]">{product.confirmedPrice ? (tr ? "Fiyat" : "Price") : (tr ? "Referans fiyat" : "Guide price")}</p>
+      <p className="text-[11px] font-semibold text-[#73635b]">{tr ? "Fiyat" : "Price"}</p>
       <p className="text-lg font-extrabold tabular-nums text-[#8f2721] sm:text-xl">{price}</p>
     </div>}
     <a href={"https://wa.me/905316442880?text=" + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer"
-      aria-label={product.name + (tr ? " için WhatsApp'tan bilgi al" : " · Enquire on WhatsApp")}
+      aria-label={label + " · " + product.name + (tr ? " için WhatsApp'tan bilgi al" : " · Enquire on WhatsApp")}
       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#28573e] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173e2b] sm:text-sm">
       <MessageCircle size={16} aria-hidden />{label}
     </a>

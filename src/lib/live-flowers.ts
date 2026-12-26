@@ -1,4 +1,5 @@
 import "server-only";
+import { publicProduct } from "./flower-prices";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { products } from "@/lib/data";
@@ -26,6 +27,6 @@ export const readCatalog = cache(async () => {
 export async function storefront() {
   const {items, writable} = await readCatalog();
   return items.filter(p => p.isActive && p.images.length > 0).map(p =>
-    writable ? p : {...p, availabilityUnknown:true}
+    publicProduct(p, writable)
   );
 }

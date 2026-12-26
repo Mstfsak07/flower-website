@@ -137,7 +137,7 @@ export function getLocalizedProduct(product: Product, locale: Locale): Product {
   };
 }
 
-// Reference prices are for display. Orders still require confirmation by the shop.
+// Reference prices require explicit approval before publication. Orders still require confirmation by the shop.
 export const products: Product[] = flowers.map((row, index) => ({
   id: "riva-" + row.code,
   sku: "RV-" + row.code.toUpperCase(),

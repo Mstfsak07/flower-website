@@ -19,7 +19,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { notoSerif as serif } from "@/lib/fonts";
 import type { Locale } from "@/lib/locale";
-import { displayPrice, referencePrice } from "@/lib/flower-prices";
+import { displayPrice } from "@/lib/flower-prices";
 import type { HeroSlide } from "@/lib/types";
 
 const whatsappBase = "https://wa.me/905316442880";
@@ -115,8 +115,8 @@ export const homeHeroSlides = [
       imageUrl: "/riva-catalog/hd/at6295.png",
       name: { tr: "9 Kırmızı Gül", en: "Nine Red Roses" },
       action: {
-        tr: displayPrice(referencePrice("at6295"), "tr"),
-        en: displayPrice(referencePrice("at6295"), "en"),
+        tr: displayPrice(0, "tr"),
+        en: displayPrice(0, "en"),
       },
       url: "/urun/9-kirmizi-gul-buketi",
     },

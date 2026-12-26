@@ -6,13 +6,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { categories } from "@/lib/data";
 import { available } from "@/lib/flower-stock";
-import { displayPrice } from "@/lib/flower-prices";
+import { displayPrice, salePrice } from "@/lib/flower-prices";
 import type { Product } from "@/lib/types";
 
 const field = "mt-2 block min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-normal text-stone-900 focus:outline-green-800";
 const button = "inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-bold hover:bg-stone-100 disabled:opacity-50";
 const primary = "inline-flex min-h-11 items-center justify-center rounded-full bg-[#174534] px-5 py-2 text-sm font-bold text-white hover:bg-[#216247] disabled:opacity-50";
-const filters = [["active","Yayında"],["closed","Stok kapalı"],["low","Azalan stok"],["missing","Fiyatsız"],["featured","Öne çıkan"],["archive","Arşiv"]];
+const filters = [["active","Yayında"],["closed","Stok kapalı"],["low","Azalan stok"],["missing","Fiyat onayı bekleyen"],["featured","Öne çıkan"],["archive","Arşiv"]];
 const types = categories.filter(c=>c.group==="type");
 const errorText = (e:unknown) => e instanceof Error ? e.message : "İşlem tamamlanamadı.";
 const normalize = (s:string)=>s.toLocaleLowerCase("tr-TR").replaceAll("ı","i").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -39,7 +39,7 @@ export function Inventory({items,writable}:{items:Product[];writable:boolean}) {
     if (filter==="archive" ? p.isActive : !p.isActive) return false;
     if (filter==="closed" && available(p)) return false;
     if (filter==="low" && (!available(p) || !p.stockTracking || p.stockQuantity>5)) return false;
-    if (filter==="missing" && p.basePrice>0) return false;
+    if (filter==="missing" && salePrice(p) !== null) return false;
     if (filter==="featured" && !p.isFeatured) return false;
     if (category && !p.catalogTags?.includes(category)) return false;
     return normalize(p.name+" "+p.sku).includes(normalize(query.trim()));
@@ -71,7 +71,7 @@ export function Inventory({items,writable}:{items:Product[];writable:boolean}) {
       <div className="min-w-[145px] flex-1">
         <Link href={"/admin/urunler/"+p.id} className="text-sm font-bold hover:underline">{p.name}</Link>
         <p className="mt-1 text-xs text-stone-500">{p.sku} · {p.shortDescription}</p>
-        <p className="mt-1 text-sm font-semibold">{displayPrice(p.basePrice,"tr")} <span className={available(p)?"text-green-800":"text-red-800"}> · {!p.isActive?"Arşivde":!available(p)?"Stok kapalı":p.stockTracking?p.stockQuantity+" adet":"Stokta"}</span></p>
+        <p className="mt-1 text-sm font-semibold">{displayPrice(p.basePrice,"tr")} {salePrice(p) ? "· Onaylı" : p.basePrice ? "· Referans" : ""} <span className={available(p)?"text-green-800":"text-red-800"}> · {!p.isActive?"Arşivde":!available(p)?"Stok kapalı":p.stockTracking?p.stockQuantity+" adet":"Stok teyitsiz"}</span></p>
       </div>
       <div className="flex w-full flex-wrap gap-2 md:w-auto">
         {writable && <Link href={"/admin/urunler/"+p.id} className={button}>Düzenle</Link>}
@@ -154,14 +154,14 @@ export function FlowerEditor({product:p}:{product?:Product}) {
         <label className="block">Ürün adı<input required minLength={2} maxLength={125} name="name" className={field} defaultValue={p?.name} placeholder="Örn. Pembe gül buketi"/></label>
         <label className="block">İngilizce ad (isteğe bağlı)<input name="nameEn" className={field} defaultValue={p?.nameEn} maxLength={125}/></label>
         <div className="grid grid-cols-2 gap-3">
-          <label>Fiyat (TL)<input name="price" inputMode="decimal" placeholder="Fiyat sor" className={field} defaultValue={p?.basePrice || ""}/></label>
+          <label>Fiyat (TL)<input onChange={event => { const box = event.currentTarget.form?.elements.namedItem("confirmed"); if (box instanceof HTMLInputElement) box.checked = false; }} name="price" inputMode="decimal" placeholder="Fiyat sor" className={field} defaultValue={p?.basePrice || ""}/></label>
           <label>Stok adedi<input type="number" min="0" step="1" max="999999" placeholder="Sınırsız" name="quantity" className={field} defaultValue={p?.stockTracking ? p.stockQuantity : ""}/></label>
         </div>
         <p className="text-xs font-normal leading-5 text-stone-600">Stok adedini boş bırakırsanız adet takibi yapılmaz. Sıfır yazarsanız sipariş kapanır. WhatsApp siparişlerinden sonra adedi buradan güncelleyin.</p>
         <div className="grid gap-3 rounded-2xl bg-[#f2f6f0] p-4">
           <label><input type="checkbox" name="closed" defaultChecked={p?.stockClosed}/> Stok kapalı</label>
           <label><input type="checkbox" name="featured" defaultChecked={p?.isFeatured}/> Ana sayfada öne çıkar</label>
-          <label><input type="checkbox" name="confirmed" defaultChecked={p ? p.confirmedPrice : true}/> Referans fiyat yerine satış fiyatı göster</label>
+          <label><input type="checkbox" name="confirmed" defaultChecked={!!p && salePrice(p) !== null}/> Bu tutarı satış fiyatı olarak onaylıyorum (onaysız tutarlar yalnızca panelde görünür)</label>
         </div>
         <label className="block">Ana kategori<select value={main} onChange={e=>setMain(e.target.value)} className={field}>{types.map(c=><option key={c.id} value={c.slug}>{c.name}</option>)}</select></label>
         <details><summary className="cursor-pointer">Ek kategoriler ve özel günler ({tags.filter(t=>t!==main).length})</summary>

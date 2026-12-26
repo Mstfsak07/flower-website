@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { listFeaturedProducts } from "@/lib/services/catalog-service";
+import { storefront } from "@/lib/live-flowers";
 
 export async function GET() {
-  return NextResponse.json(await listFeaturedProducts());
+  return NextResponse.json((await storefront()).filter(item => item.isFeatured));
 }

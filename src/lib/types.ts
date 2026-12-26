@@ -157,6 +157,7 @@ export type Product = {
   stockClosed?: boolean;
   availabilityUnknown?: boolean;
   confirmedPrice?: boolean;
+  approvedPrice?: number;
   id: string;
   name: string;
   slug: string;

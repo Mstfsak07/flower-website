@@ -4,6 +4,7 @@ import { AdminShell } from "@/components/admin-shell";
 import { readCurrentAdminUser } from "@/lib/admin-guard";
 import { getAdminOrdersRepo, getAdminUsersRepo } from "@/lib/repositories/admin-repository";
 import { readCatalog } from "@/lib/live-flowers";
+import { salePrice } from "@/lib/flower-prices";
 import { available } from "@/lib/flower-stock";
 import { getCategoriesByGroup, getProductsByCategory } from "@/lib/data";
 
@@ -18,12 +19,12 @@ export default async function AdminPage() {
   const published = items.filter(p=>p.isActive);
   const low = published.filter(p=>available(p) && p.stockTracking && p.stockQuantity<=5);
   const closed = published.filter(p=>!available(p));
-  const missing = published.filter(p=>!p.basePrice);
+  const missing = published.filter(p=>salePrice(p) === null);
   const categories = getCategoriesByGroup("type").map(c=>({...c,count:getProductsByCategory(c.slug,published).length}))
     .sort((a,b)=>b.count-a.count).slice(0,6);
   const stats = [
     ["Yayında",published.length,"active"],["Stok kapalı",closed.length,"closed"],
-    ["Azalan stok",low.length,"low"],["Fiyatsız",missing.length,"missing"],
+    ["Azalan stok",low.length,"low"],["Fiyat onayı bekleyen",missing.length,"missing"],
     ["Arşiv",items.length-published.length,"archive"],
   ] as const;
   const open = orders?.filter(o=>["PENDING","PAID","PREPARING","OUT_FOR_DELIVERY"].includes(o.status));
