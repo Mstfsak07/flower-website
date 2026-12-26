@@ -32,7 +32,7 @@ import type { Locale } from "@/lib/locale";
 
 
 
-function HomeHeader({ locale }: { locale: Locale }) {
+function HomeHeader({ locale, delivery }: { locale: Locale; delivery:string }) {
   const { user } = useAuth();
   const tr = locale === "tr";
   return (
@@ -61,13 +61,13 @@ function HomeHeader({ locale }: { locale: Locale }) {
         </div>
       </header>
       <div className="border-b border-[#e8dfd5] bg-[#f5efeb] px-4 py-2 text-center text-[11px] font-semibold text-[#2d4233] md:text-xs">
-        <span className="inline-flex items-center gap-2"><Truck className="size-3.5" /> {tr ? "Antalya içi aynı gün kurye · Kepez ücretsiz" : "Same-day delivery in Antalya · Free in Kepez"}</span>
+        <span className="inline-flex items-center gap-2"><Truck className="size-3.5" /> {delivery}</span>
       </div>
     </>
   );
 }
 
-export function StitchHome({ locale, items }: { locale: Locale; items: Product[] }) {
+export function StitchHome({ locale, items, delivery }: { locale: Locale; delivery:string; items: Product[] }) {
   const categories = getCategoriesByGroup("type").flatMap(category => {
     const list = getProductsByCategory(category.slug, items);
     const item = list.find(available) ?? list[0];
@@ -91,7 +91,7 @@ export function StitchHome({ locale, items }: { locale: Locale; items: Product[]
 
   return (
     <div className={`${sans.className} min-h-screen bg-[#fcf9f4] pb-20 text-[#221a1a] md:pb-0`}>
-      <HomeHeader locale={locale} />
+      <HomeHeader delivery={delivery} locale={locale} />
 
       <HomeHeroSlider slides={slides} locale={locale} />
 

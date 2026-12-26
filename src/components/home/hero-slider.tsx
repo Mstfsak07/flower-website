@@ -80,8 +80,8 @@ export const homeHeroSlides = [
     },
     titleEmphasis: { tr: "taze çiçeklerle", en: "fresh flowers" },
     description: {
-      tr: "Antalya'ya aynı gün teslimat. Kepez atölyemizde taze kesim çiçeklerle siparişinize özel hazırlanır.",
-      en: "Same-day delivery across Antalya. Each order is arranged with fresh-cut flowers in our Kepez atelier.",
+      tr: "Kepez atölyemizde taze kesim çiçeklerle siparişinize özel hazırlanır.",
+      en: "Each order is arranged with fresh-cut flowers in our Kepez atelier.",
     },
     eyebrow: { tr: "Kepez Floral Atelier", en: "Kepez Floral Atelier" },
     imageUrl: "/stitch-pages/store-07.jpg",
@@ -102,7 +102,7 @@ export const homeHeroSlides = [
     },
     features: [
       { tr: "Taze Kesim", en: "Fresh Cut" },
-      { tr: "Aynı Gün", en: "Same Day" },
+      { tr: "Yerel Atölye", en: "Local Studio" },
       { tr: "Zarif Not", en: "Gift Note" },
     ],
     visualLabel: { tr: "Günün Buketi", en: "Bouquet of the Day" },
