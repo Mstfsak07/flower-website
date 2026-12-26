@@ -1,5 +1,6 @@
 "use client";
 
+import { localizedLegalLinks } from "@/lib/site-config";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -141,7 +142,7 @@ export function StitchHome({ locale, items }: { locale: Locale; items: Product[]
 
       <section className="mx-auto max-w-[1240px] px-4 pb-10 md:px-8 md:pb-20"><div className="rounded-2xl bg-[#971515] p-6 text-white md:flex md:items-center md:justify-between md:gap-10 md:p-10"><div><Mail className="size-5" /><h2 className={`${serif.className} mt-3 text-2xl md:text-3xl`}>{tr ? "Mevsimin çiçekleri" : "Seasonal flowers"}</h2></div><Link className="mt-5 inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold text-[#881414] md:mt-0" href="/magaza">{tr ? "Koleksiyonu keşfet" : "Explore the collection"}</Link></div></section>
 
-      <footer className="border-t border-[#e8dfd5] px-4 py-8 text-center text-[#6e6259]"><div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs"><Link href="/hakkimizda">Hakkımızda</Link><Link href="/iletisim">İletişim</Link><Link href="/gizlilik-politikasi">Gizlilik</Link><Link href="/mesafeli-satis-sozlesmesi">Mesafeli Satış</Link></div><p className="mt-4 text-[10px]">© {new Date().getFullYear()} Riva Çiçekçilik. Tüm Hakları Saklıdır.</p></footer>
+      <footer className="border-t border-[#e8dfd5] px-4 py-8 text-center text-[#6e6259]"><div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs">{localizedLegalLinks[locale].map(link=><Link key={link.href} href={link.href}>{link.label}</Link>)}</div><p className="mt-4 text-[10px]">© {new Date().getFullYear()} Riva Çiçekçilik. Tüm Hakları Saklıdır.</p></footer>
 
       <nav aria-label="Mobil hızlı menü" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-[#e8dfd5] bg-[#fcf9f4]/96 px-1 pb-[max(.4rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-10px_30px_-18px_rgba(70,50,40,.3)] backdrop-blur-xl md:hidden">
         <a className="flex flex-col items-center gap-1 text-[9px] font-semibold text-[#881414]" href="#koleksiyon"><Flower2 className="size-[18px]" />Koleksiyon</a><Link className="flex flex-col items-center gap-1 text-[9px] font-semibold text-[#315944]" href="/toptan"><Building2 className="size-[18px]" />Toptan</Link><Link className="flex flex-col items-center gap-1 text-[9px] text-[#59413e]" href="/arama"><Search className="size-[18px]" />Arama</Link><a className="flex flex-col items-center gap-1 text-[9px] text-[#25a956]" href={`${whatsappBase}?text=Merhaba%20Riva%20Çiçekçilik`}><MessageCircle className="size-[18px]" />WhatsApp</a><a className="flex flex-col items-center gap-1 text-[9px] text-[#59413e]" href="#iletisim"><Store className="size-[18px]" />Atölye</a>

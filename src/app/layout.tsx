@@ -8,6 +8,7 @@ import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import { LayoutChrome } from "@/components/layout-chrome";
 import { Providers } from "@/components/providers/providers";
 import { JsonLd } from "@/components/json-ld";
+import { readBusiness } from "@/lib/read-business";
 import { siteSettings } from "@/lib/data";
 import { plusJakartaSans } from "@/lib/fonts";
 import { getDictionary, getLocale } from "@/lib/i18n";
@@ -66,7 +67,7 @@ export default async function RootLayout({
                 "@context": "https://schema.org",
                 "@type": "Organization",
                 name: siteSettings.storeName,
-                address: siteSettings.address,
+                address: (await readBusiness()).data.address || undefined,
                 url: getSiteUrlOrigin(),
               }}
             />

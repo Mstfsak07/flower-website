@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import { BulletList, LegalLayout, LegalSection } from "@/components/legal-layout";
 import { getLocale } from "@/lib/i18n";
-import { getBrandName, getContactEmail, siteConfig } from "@/lib/site-config";
+import { BusinessDetails } from "@/components/business-details";
+import { getBrandName } from "@/lib/site-config";
 
 const brandName = getBrandName();
 
@@ -13,7 +14,7 @@ const copy = {
       "Kişisel verilerin toplanması, işlenmesi, saklanması, çerezler ve kullanıcı haklarına ilişkin gizlilik politikası.",
     title: "Gizlilik Politikası",
     description: `${brandName}, kullanıcıların kişisel verilerinin gizliliğine önem verir. Bu politika, site ve hizmet kullanımı sırasında hangi verilerin hangi genel amaçlarla işlenebileceğini açıklar.`,
-    note: "Bu politika genel bilgilendirme şablonudur. KVKK kapsamındaki veri sorumlusu yükümlülükleri, saklama süreleri ve aydınlatma metinleri şirketinizin gerçek süreçlerine göre ayrıca değerlendirilmelidir.",
+    note: "Bu bilgilendirme taslaktır. Veri işleme ve saklama süreçlerinin doğrulanması ve hukuki inceleme bekleniyor.",
     sections: [
       {
         title: "1. Toplanan Veriler",
@@ -29,7 +30,7 @@ const copy = {
       },
       {
         title: "2. Verilerin Toplanma Yöntemi",
-        body: "Veriler; web sitesi formları, checkout adımları, kullanıcı hesabı işlemleri, e-posta, telefon, canlı destek, çerezler, sistem kayıtları ve ödeme altyapısı entegrasyonları aracılığıyla elektronik ortamda toplanabilir.",
+        body: "Veriler; web sitesi formları, WhatsApp görüşmeleri, kullanıcı hesabı işlemleri, e-posta, telefon, canlı destek, çerezler, sistem kayıtları ve ödeme altyapısı entegrasyonları aracılığıyla elektronik ortamda toplanabilir.",
       },
       {
         title: "3. İşleme Amaçları",
@@ -44,8 +45,8 @@ const copy = {
         ],
       },
       {
-        title: "4. Ödeme Altyapısı Sağlayıcılarıyla Paylaşım",
-        body: "Ödeme işlemleri, kullanılan sanal POS veya ödeme altyapısı sağlayıcısı tarafından yürütülebilir. Kart numarası, son kullanma tarihi, CVV gibi hassas ödeme verileri ödeme kuruluşunun güvenli ödeme ekranı veya altyapısı üzerinden işlenebilir; bu veriler site tarafından doğrudan saklanmayabilir. Siparişin tamamlanması, ödeme güvenliği, iade/iptal süreçleri, sahtecilik önleme ve yasal yükümlülükler için gerekli sınırlı bilgiler ödeme altyapısı sağlayıcıları, bankalar, kargo/kurye firmaları, teknik hizmet sağlayıcılar ve yetkili kamu kurumlarıyla paylaşılabilir.",
+        title: "4. Sipariş iletişimi",
+        body: "WhatsApp üzerinden iletişime geçtiğinizde ilgili platformun gizlilik koşulları da geçerlidir. Kart bilgilerinizi mesajla paylaşmayın.",
       },
       {
         title: "5. Çerezler / Cookies",
@@ -59,16 +60,7 @@ const copy = {
         title: "7. Kullanıcı Hakları",
         body: "Kullanıcılar, yürürlükteki mevzuat çerçevesinde kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işleme amacını öğrenme, eksik veya yanlış verilerin düzeltilmesini isteme, şartları varsa silme/yok etme talep etme ve hukuka aykırı işleme nedeniyle zarara uğraması halinde giderim talep etme gibi haklara sahip olabilir.",
       },
-      {
-        title: "8. İletişim",
-        body: `Gizlilik ve kişisel veri talepleriniz için ${siteConfig.companyName} ile aşağıdaki kanallardan iletişime geçebilirsiniz.`,
-        items: [
-          `E-posta: ${getContactEmail()}`,
-          `KEP: ${siteConfig.kepAddress}`,
-          `Adres: ${siteConfig.address}`,
-          `Web sitesi: ${siteConfig.websiteUrl}`,
-        ],
-      },
+
     ],
   },
   en: {
@@ -77,7 +69,7 @@ const copy = {
       "Privacy policy covering collection, processing, retention, cookies, payment providers, and user rights.",
     title: "Privacy Policy",
     description: `${brandName} values the privacy of users' personal data. This policy explains which data may be processed for general purposes during use of the website and services.`,
-    note: "This policy is a general information template. Data controller obligations, retention periods, and disclosure texts should be reviewed according to your company's actual processes and applicable law.",
+    note: "Draft pending verification and legal review.",
     sections: [
       {
         title: "1. Data Collected",
@@ -108,8 +100,8 @@ const copy = {
         ],
       },
       {
-        title: "4. Sharing With Payment Infrastructure Providers",
-        body: "Payment transactions may be carried out by the virtual POS or payment infrastructure provider used. Sensitive payment data such as card number, expiry date, and CVV may be processed through the secure payment page or infrastructure of the payment institution; such data may not be stored directly by the website. Limited information required for order completion, payment security, returns/cancellations, fraud prevention, and legal obligations may be shared with payment providers, banks, couriers, technical service providers, and competent public authorities.",
+        title: "4. Order communication",
+        body: "WhatsApp privacy terms also apply when you use the platform. Do not send card details in messages.",
       },
       {
         title: "5. Cookies",
@@ -123,16 +115,7 @@ const copy = {
         title: "7. User Rights",
         body: "Users may have rights under applicable law to learn whether their personal data is processed, request information if processed, learn the purpose of processing, request correction of incomplete or inaccurate data, request deletion/destruction where conditions apply, and claim compensation in case of unlawful processing.",
       },
-      {
-        title: "8. Contact",
-        body: `For privacy and personal data requests, you may contact ${siteConfig.companyName} through the channels below.`,
-        items: [
-          `Email: ${getContactEmail()}`,
-          `KEP: ${siteConfig.kepAddress}`,
-          `Address: ${siteConfig.address}`,
-          `Website: ${siteConfig.websiteUrl}`,
-        ],
-      },
+
     ],
   },
 } as const;
@@ -142,6 +125,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = copy[locale];
 
   return {
+    alternates: {canonical:"/gizlilik-politikasi"},
     title: t.metadataTitle,
     description: t.metadataDescription,
   };
@@ -153,6 +137,7 @@ export default async function PrivacyPolicyPage() {
 
   return (
     <LegalLayout description={t.description} locale={locale} note={t.note} title={t.title}>
+      <BusinessDetails locale={locale}/>
       {t.sections.map((section) => (
         <LegalSection key={section.title} title={section.title}>
           <p>{section.body}</p>

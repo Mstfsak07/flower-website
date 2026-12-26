@@ -1,2 +1,5 @@
-export { generateMetadata } from "../iade-ve-iptal-kosullari/page";
-export { default } from "../iade-ve-iptal-kosullari/page";
+import { permanentRedirect } from "next/navigation";
+
+export default function Page() {
+  permanentRedirect("/iade-ve-iptal-kosullari");
+}

@@ -1,23 +1,23 @@
 export const siteConfig = {
-  companyName: "Riva Çicekcilik",
+  companyName: "",
   brandName: "Riva Çiçekçilik",
-  taxOffice: "{{tax_office}}",
-  taxNumber: "{{tax_number}}",
-  mersisNo: "{{mersis_no}}",
+  taxOffice: "",
+  taxNumber: "",
+  mersisNo: "",
   address: "Sütçüler Cd. No: 19, Kepez/Antalya",
   email: "muhammet@rivacicekantalya.com",
   phone: "+90 531 644 28 80",
   whatsapp: "+90 531 644 28 80",
-  kepAddress: "{{kep_address}}",
+  kepAddress: "",
   supportHours: "08.00–20.00",
-  websiteUrl: "{{website_url}}",
-  productType: "{{product_type}}",
-  deliveryTime: "{{delivery_time}}",
+  websiteUrl: "https://rivacicekantalya.com",
+  productType: "Çiçek, buket ve aranjman",
+  deliveryTime: "",
   refundEmail: "muhammet@rivacicekantalya.com",
-  contactPerson: "{{contact_person}}",
-  tradeRegistryNo: "{{trade_registry_no}}",
-  chamberOfCommerce: "{{chamber_of_commerce}}",
-  returnAddress: "{{return_address}}",
+  contactPerson: "",
+  tradeRegistryNo: "",
+  chamberOfCommerce: "",
+  returnAddress: "",
 } as const;
 
 export type SiteConfigKey = keyof typeof siteConfig;
@@ -25,6 +25,7 @@ export type SiteConfigKey = keyof typeof siteConfig;
 export const legalLinks = [
   { href: "/hakkimizda", label: "Hakkımızda" },
   { href: "/iletisim", label: "İletişim" },
+  { href: "/on-bilgilendirme-formu", label: "Ön Bilgilendirme Formu" },
   { href: "/gizlilik-politikasi", label: "Gizlilik Politikası" },
   { href: "/mesafeli-satis-sozlesmesi", label: "Mesafeli Satış Sözleşmesi" },
   { href: "/iade-ve-iptal-kosullari", label: "İade ve İptal Koşulları" },
@@ -35,6 +36,7 @@ export const localizedLegalLinks = {
   en: [
     { href: "/hakkimizda", label: "About" },
     { href: "/iletisim", label: "Contact" },
+    { href: "/on-bilgilendirme-formu", label: "Pre-order Information" },
     { href: "/gizlilik-politikasi", label: "Privacy Policy" },
     { href: "/mesafeli-satis-sozlesmesi", label: "Distance Sales Agreement" },
     { href: "/iade-ve-iptal-kosullari", label: "Returns and Cancellations" },
@@ -42,7 +44,7 @@ export const localizedLegalLinks = {
 } as const;
 
 export function hasSiteConfigValue(value: string | null | undefined): value is string {
-  return Boolean(value?.trim());
+  return Boolean(value?.trim() && !/[{}]/.test(value));
 }
 
 export function getSiteConfigValue(

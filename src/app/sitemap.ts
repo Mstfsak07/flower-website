@@ -1,7 +1,7 @@
 import { storefront } from "@/lib/live-flowers";
 import type { MetadataRoute } from "next";
 
-import { categories, contentPages } from "@/lib/data";
+import { categories } from "@/lib/data";
 import { legalLinks } from "@/lib/site-config";
 import { toAbsoluteUrl } from "@/lib/site-url";
 
@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/magaza",
       "/aranjmanlar",
       ...legalLinks.map((link) => link.href),
-      "/teslimat-ve-iade",
+      "/buket-olustur",
     ]),
   );
 
@@ -37,11 +37,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(),
   }));
 
-  const contentRoutes = contentPages.map((page) => ({
-    url: toAbsoluteUrl(`/${page.slug}`),
-    lastModified: new Date(),
-  }));
-
-  const entries = [...routes, ...categoryRoutes, ...productRoutes, ...contentRoutes];
+  const entries = [...routes, ...categoryRoutes, ...productRoutes];
   return [...new Map(entries.map(entry => [entry.url, entry])).values()];
 }

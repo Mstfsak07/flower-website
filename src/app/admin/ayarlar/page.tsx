@@ -1,23 +1,18 @@
 import { AdminShell } from "@/components/admin-shell";
-import { siteSettings, visualExperienceConfigs } from "@/lib/data";
+import { BusinessForm } from "@/components/business-form";
+import { readBusiness } from "@/lib/read-business";
+import { visualExperienceConfigs } from "@/lib/data";
 
-export default function AdminSettingsPage() {
+export default async function AdminSettingsPage() {
+  const {data,writable} = await readBusiness();
   return (
     <AdminShell
       currentPath="/admin/ayarlar"
-      description="Magaza adi, iletisim, teslimat cutoff, SEO ve motion visual config ayarlari."
-      title="Site Ayarlari"
+      description="Yasal sayfalarda ve teslimat bilgisinde kullanılacak doğrulanmış bilgileri girin."
+      title="Site Ayarları"
     >
       <div className="grid gap-6 xl:grid-cols-2">
-        <div className="panel grid gap-4 p-6">
-          <h2 className="font-serif text-3xl text-[var(--color-ink)]">Temel Ayarlar</h2>
-          {Object.entries(siteSettings).map(([key, value]) => (
-            <div className="rounded-[1.25rem] bg-[var(--color-card)] px-4 py-3 text-sm" key={key}>
-              <span className="font-semibold text-[var(--color-ink)]">{key}: </span>
-              <span className="text-[var(--color-muted)]">{String(value)}</span>
-            </div>
-          ))}
-        </div>
+        <BusinessForm initial={data} writable={writable}/>
         <div className="panel grid gap-4 p-6">
           <h2 className="font-serif text-3xl text-[var(--color-ink)]">Visual Config</h2>
           {visualExperienceConfigs.map((item) => (
