@@ -67,7 +67,7 @@ function HomeHeader({ locale, delivery }: { locale: Locale; delivery:string }) {
   );
 }
 
-export function StitchHome({ locale, items, delivery }: { locale: Locale; delivery:string; items: Product[] }) {
+export function StitchHome({ locale, items, delivery, phone, address }: { locale: Locale; delivery:string; phone:string; address:string; items: Product[] }) {
   const categories = getCategoriesByGroup("type").flatMap(category => {
     const list = getProductsByCategory(category.slug, items);
     const item = list.find(available) ?? list[0];
@@ -126,9 +126,9 @@ export function StitchHome({ locale, items, delivery }: { locale: Locale; delive
         <div className="grid gap-6 rounded-2xl border border-[#e8dfd5] bg-white p-5 shadow-[0_12px_40px_-28px_rgba(70,50,40,.28)] md:grid-cols-[.8fr_1.2fr] md:p-8">
           <div className="flex flex-col justify-center"><Store className="size-6 text-[#8b1e19]" /><h2 className={`${serif.className} mt-3 text-2xl text-[#881414] md:text-3xl`}>Riva Çiçekçilik Atelier</h2><p className="mt-1 text-xs text-[#6e6259]">Kepez, Antalya · {tr ? "Destek & Sipariş" : "Support & Orders"}</p><p className="mt-5 text-sm leading-6 text-[#59413e]">{tr ? "Sorularınız ve özel tasarım talepleriniz için doğrudan atölyemize ulaşın." : "Contact our atelier directly for questions and bespoke floral requests."}</p></div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <a className="flex items-center gap-3 rounded-xl border border-[#e8dfd5] bg-[#fcf9f4] p-4 transition hover:border-[#aa2e28]" href="tel:+905316442880"><span className="grid size-10 place-items-center rounded-full bg-[#fff0f0] text-[#8b1e19]"><Phone className="size-4" /></span><span><small className="block text-[9px] font-bold uppercase tracking-wider text-[#6e6259]">Hemen Arayın</small><strong className="mt-1 block text-xs">+90 531 644 28 80</strong></span></a>
+            {phone && <a className="flex items-center gap-3 rounded-xl border border-[#e8dfd5] bg-[#fcf9f4] p-4 transition hover:border-[#aa2e28]" href={"tel:"+phone.replace(/[^+\d]/g,"")}><span className="grid size-10 place-items-center rounded-full bg-[#fff0f0] text-[#8b1e19]"><Phone className="size-4" /></span><span><small className="block text-[9px] font-bold uppercase tracking-wider text-[#6e6259]">Hemen Arayın</small><strong className="mt-1 block text-xs">{phone}</strong></span></a>}
             <a className="flex items-center gap-3 rounded-xl border border-[#bde7ca] bg-[#e9fbef] p-4 transition hover:border-[#28573e]" href={`${whatsappBase}?text=Merhaba%20Riva%20Çiçekçilik`} rel="noreferrer" target="_blank"><span className="grid size-10 place-items-center rounded-full bg-[#28573e] text-white"><MessageCircle className="size-4" /></span><span><small className="block text-[9px] font-bold uppercase tracking-wider text-[#39744a]">WhatsApp Çiçek Hattı</small><strong className="mt-1 block text-xs">Canlı Çiçek Danışmanı</strong></span></a>
-            <div className="rounded-xl border border-[#e8dfd5] bg-[#fcf9f4] p-4 sm:col-span-2"><p className="flex items-start gap-2 text-xs text-[#59413e]"><MapPin className="mt-0.5 size-4 shrink-0 text-[#8b1e19]" />Adres: Sütçüler Cd. No: 19, Kepez/Antalya</p><p className="mt-3 flex items-center gap-2 text-xs text-[#59413e]"><Clock3 className="size-4 shrink-0 text-[#8b1e19]" />Destek saatleri: Her gün 08:00 – 20:00</p></div>
+            <div className="rounded-xl border border-[#e8dfd5] bg-[#fcf9f4] p-4 sm:col-span-2"><p className="flex items-start gap-2 text-xs text-[#59413e]"><MapPin className="mt-0.5 size-4 shrink-0 text-[#8b1e19]" />{address || (tr ? "Adres için bize ulaşın" : "Contact us for the address")}</p><p className="mt-3 flex items-center gap-2 text-xs text-[#59413e]"><Clock3 className="size-4 shrink-0 text-[#8b1e19]" />Destek saatleri: Her gün 08:00 – 20:00</p></div>
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] text-[#6e6259] sm:col-span-2"><span>Antalya &amp; çevresi hızlı kurye</span><Link className="font-semibold text-[#221a1a]" href="/siparis-takip">Açık Sipariş Altyapısı</Link></div>
           </div>
         </div>

@@ -32,6 +32,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  const {data} = await readBusiness();
   const dictionary = await getDictionary(locale);
 
   return (
@@ -67,13 +68,13 @@ export default async function RootLayout({
                 "@context": "https://schema.org",
                 "@type": "Organization",
                 name: siteSettings.storeName,
-                address: (await readBusiness()).data.address || undefined,
+                address: data.address || undefined,
                 url: getSiteUrlOrigin(),
               }}
             />
             <LayoutChrome currentLocale={locale} />
             <main id="main-content">{children}</main>
-            <LayoutChrome area="footer" currentLocale={locale} />
+            <LayoutChrome phone={data.phone} area="footer" currentLocale={locale} />
             <LayoutChrome
               area="language"
               currentLocale={locale}

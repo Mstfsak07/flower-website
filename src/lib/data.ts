@@ -10,6 +10,7 @@ import type {
   VisualExperienceConfig,
   WholesaleInquiry,
 } from "@/lib/types";
+import {siteConfig} from "./site-config";
 import flowers from "./flowers.json";
 import { referencePrice } from "./flower-prices";
 import type { Locale } from "@/lib/locale";
@@ -18,9 +19,9 @@ import { antalyaDeliveryZoneIds, antalyaDeliveryZones } from "@/lib/delivery-reg
 
 export const siteSettings: SiteSettings = {
   storeName: "Riva Çiçekçilik",
-  phone: "0 (532) 456 78 90",
-  whatsapp: "+905324567890",
-  address: "Konyaalti / Antalya",
+  phone: siteConfig.phone,
+  whatsapp: siteConfig.whatsapp,
+  address: siteConfig.address,
   instagram: "https://instagram.com/rivacicekantalya",
   facebook: "https://facebook.com/rivacicekantalya",
   deliveryCutoffHour: 15,

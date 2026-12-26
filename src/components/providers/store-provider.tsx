@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
-import { getProductById, seedOrders } from "@/lib/data";
+import { getProductById } from "@/lib/data";
 import type { CartItem, Order } from "@/lib/types";
 
 type StoreContextValue = {
@@ -41,7 +41,7 @@ function readStorage<T>(key: string, fallback: T) {
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>(() => readStorage<CartItem[]>(CART_KEY, []));
-  const [orders, setOrders] = useState<Order[]>(() => readStorage<Order[]>(ORDER_KEY, seedOrders));
+  const [orders, setOrders] = useState<Order[]>(() => readStorage<Order[]>(ORDER_KEY, []));
   const hydrated = useSyncExternalStore(
     () => () => undefined,
     () => true,

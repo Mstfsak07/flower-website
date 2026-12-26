@@ -55,7 +55,7 @@ export function WholesaleFormView({ locale }: { locale: Locale }) {
     <form
       className="rounded-[1.75rem] border border-[#e4d8d0] bg-white p-5 shadow-[0_24px_70px_-45px_rgba(70,50,40,.35)] sm:p-8"
       noValidate
-      onSubmit={form.handleSubmit(async (values) => {
+      onSubmit={event => form.handleSubmit(async (values) => {
         if (pending.current) return;
         setSuccessMessage("");
         form.clearErrors();
@@ -95,7 +95,7 @@ export function WholesaleFormView({ locale }: { locale: Locale }) {
         } finally {
           pending.current = false;
         }
-      })}
+      })(event)}
     >
       <div className="border-b border-[#eee3dc] pb-5">
         <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#a52d26]">

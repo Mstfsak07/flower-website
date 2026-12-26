@@ -11,9 +11,10 @@ type LayoutChromeProps = {
   currentLocale: Locale;
   area?: "header" | "footer" | "language";
   languageLabel?: string;
+  phone?:string;
 };
 
-export function LayoutChrome({ currentLocale, area = "header", languageLabel }: LayoutChromeProps) {
+export function LayoutChrome({ currentLocale, area = "header", phone, languageLabel }: LayoutChromeProps) {
   const pathname = usePathname();
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
   const order = pathname.startsWith("/urun/") ? null : <WhatsAppOrder key={pathname+currentLocale} path={pathname} locale={currentLocale}/>;
@@ -34,6 +35,6 @@ export function LayoutChrome({ currentLocale, area = "header", languageLabel }: 
   return area === "header" ? (
     <SiteHeader currentLocale={currentLocale} />
   ) : (
-    <SiteFooter currentLocale={currentLocale} />
+    <SiteFooter phone={phone} currentLocale={currentLocale} />
   );
 }

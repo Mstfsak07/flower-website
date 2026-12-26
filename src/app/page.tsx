@@ -14,5 +14,6 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const locale = await getLocale();
-  return <StitchHome delivery={deliveryNotice((await readBusiness()).data,locale)} items={await storefront()} locale={locale} />;
+  const {data} = await readBusiness();
+  return <StitchHome phone={data.phone} address={data.address} delivery={deliveryNotice(data,locale)} items={await storefront()} locale={locale} />;
 }
