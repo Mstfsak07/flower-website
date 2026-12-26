@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
 
-import { seedOrders } from "@/lib/data";
-import { demoOrderStore, prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { orderTrackingLookupSchema } from "@/lib/schemas";
 
 function matchesContact(
-  order: { customerEmail: string; customerPhone: string; recipientPhone: string },
+  order: { customerEmail: string; customerPhone: string },
   contact: string,
 ) {
   const normalizedContact = contact.trim().toLocaleLowerCase("tr-TR");
 
-  return [order.customerEmail, order.customerPhone, order.recipientPhone].some(
+  return [order.customerEmail, order.customerPhone].some(
     (value) => value.trim().toLocaleLowerCase("tr-TR") === normalizedContact,
   );
 }
@@ -27,65 +26,31 @@ export async function GET(
   });
 
   if (!parsedLookup.success) {
-    return NextResponse.json({ message: "Siparis numarasi ve iletisim bilgisi gerekli." }, { status: 400 });
+    return NextResponse.json({ message: "Sipariş numarası ve iletişim bilgisi gerekli." }, { status: 400 });
   }
 
   try {
     const order = await prisma.order.findUnique({
       where: { orderNumber },
-      include: { items: true },
+      select: {
+        orderNumber:true, status:true, paymentStatus:true, createdAt:true,
+        customerEmail:true, customerPhone:true,
+        items:{select:{id:true,productId:true,productName:true,quantity:true,totalPrice:true}},
+      },
     });
 
     if (!order || !matchesContact(order, parsedLookup.data.contact)) {
-      return NextResponse.json({ message: "Siparis bulunamadi veya dogrulanamadi." }, { status: 404 });
+      return NextResponse.json({ message: "Sipariş bulunamadı. Numarayı ve siparişte kullandığınız iletişim bilgisini kontrol edin." }, { status: 404 });
     }
 
     return NextResponse.json({
-      id: order.id,
       orderNumber: order.orderNumber,
       status: order.status,
       paymentStatus: order.paymentStatus,
-      paymentMethod: order.paymentMethod,
-      subtotal: Number(order.subtotal),
-      discountTotal: Number(order.discountTotal),
-      deliveryFee: Number(order.deliveryFee),
-      grandTotal: Number(order.grandTotal),
-      customerName: order.customerName,
-      customerPhone: order.customerPhone,
-      customerEmail: order.customerEmail,
-      recipientName: order.recipientName,
-      recipientPhone: order.recipientPhone,
-      deliveryDate: order.deliveryDate.toISOString(),
-      deliverySlot: order.deliverySlot,
-      cardMessage: order.cardMessage ?? undefined,
-      note: order.note ?? undefined,
-      addressSnapshotJson: JSON.stringify(order.addressSnapshotJson),
-      couponCode: order.couponCode ?? undefined,
-      items: order.items.map((item) => ({
-        id: item.id,
-        productId: item.productId ?? "",
-        productName: item.productName,
-        variantName: item.variantName ?? undefined,
-        quantity: item.quantity,
-        unitPrice: Number(item.unitPrice),
-        totalPrice: Number(item.totalPrice),
-        note: item.note ?? undefined,
-        selectedOptionsJson: item.selectedOptionsJson ? JSON.stringify(item.selectedOptionsJson) : undefined,
-      })),
-      createdAt: order.createdAt.toISOString(),
-      updatedAt: order.updatedAt.toISOString(),
-    });
-  } catch (error) {
-    console.error("Order tracking error:", error);
+      createdAt: order.createdAt,
+      items: order.items.map(item => ({...item, totalPrice:Number(item.totalPrice)})),
+    }, {headers: {"Cache-Control":"private, no-store"}});
+  } catch {
+    return NextResponse.json({message:"Sipariş şu anda sorgulanamıyor. Lütfen tekrar deneyin."}, {status:503});
   }
-
-  const order =
-    demoOrderStore.findByOrderNumber(orderNumber) ??
-    seedOrders.find((entry) => entry.orderNumber === orderNumber);
-
-  if (!order || !matchesContact(order, parsedLookup.data.contact)) {
-    return NextResponse.json({ message: "Siparis bulunamadi veya dogrulanamadi." }, { status: 404 });
-  }
-
-  return NextResponse.json(order);
 }

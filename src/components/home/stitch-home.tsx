@@ -18,8 +18,6 @@ import {
   Store,
   Truck,
 } from "lucide-react";
-import { type FormEvent } from "react";
-import { toast } from "sonner";
 
 import { useStore } from "@/components/providers/store-provider";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -95,13 +93,6 @@ export function StitchHome({ locale, items }: { locale: Locale; items: Product[]
   const tr = locale === "tr";
   const count = hydrated ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
 
-  function subscribe(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    if (!new FormData(form).get("email")?.toString().trim()) return;
-    toast.success("Bülten kaydınız alındı.");
-    form.reset();
-  }
 
   return (
     <div className={`${sans.className} min-h-screen bg-[#fcf9f4] pb-20 text-[#221a1a] md:pb-0`}>
@@ -148,7 +139,7 @@ export function StitchHome({ locale, items }: { locale: Locale; items: Product[]
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 pb-10 md:px-8 md:pb-20"><div className="rounded-2xl bg-[#971515] p-6 text-white md:flex md:items-center md:justify-between md:gap-10 md:p-10"><div><Mail className="size-5" /><h2 className={`${serif.className} mt-3 text-2xl md:text-3xl`}>{tr ? "Bültene Katıl" : "Join Our Newsletter"}</h2><p className="mt-2 max-w-lg text-xs leading-5 text-white/85 md:text-sm">{tr ? "Yeni koleksiyonları, mevsim buketlerini ve özel gün indirimlerini ilk sen gör." : "Be first to see new collections, seasonal bouquets and special offers."}</p></div><form className="mt-5 flex w-full max-w-lg flex-col gap-2 sm:flex-row md:mt-0" onSubmit={subscribe}><label className="sr-only" htmlFor="newsletter-email">{tr ? "E-posta adresi" : "Email address"}</label><input className="min-h-11 flex-1 rounded-lg border border-white/20 bg-white px-4 text-sm text-[#221a1a] outline-none placeholder:text-[#8c716d] focus:ring-2 focus:ring-white/50" id="newsletter-email" name="email" placeholder={tr ? "E-posta adresinizi giriniz..." : "Enter your email..."} required type="email" /><button className="min-h-11 rounded-lg bg-[#2d4233] px-7 text-xs font-bold transition hover:bg-[#3b5944]" type="submit">{tr ? "Katıl" : "Join"}</button></form></div></section>
+      <section className="mx-auto max-w-[1240px] px-4 pb-10 md:px-8 md:pb-20"><div className="rounded-2xl bg-[#971515] p-6 text-white md:flex md:items-center md:justify-between md:gap-10 md:p-10"><div><Mail className="size-5" /><h2 className={`${serif.className} mt-3 text-2xl md:text-3xl`}>{tr ? "Mevsimin çiçekleri" : "Seasonal flowers"}</h2></div><Link className="mt-5 inline-flex rounded-full bg-white px-6 py-3 text-sm font-bold text-[#881414] md:mt-0" href="/magaza">{tr ? "Koleksiyonu keşfet" : "Explore the collection"}</Link></div></section>
 
       <footer className="border-t border-[#e8dfd5] px-4 py-8 text-center text-[#6e6259]"><div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs"><Link href="/hakkimizda">Hakkımızda</Link><Link href="/iletisim">İletişim</Link><Link href="/gizlilik-politikasi">Gizlilik</Link><Link href="/mesafeli-satis-sozlesmesi">Mesafeli Satış</Link></div><p className="mt-4 text-[10px]">© {new Date().getFullYear()} Riva Çiçekçilik. Tüm Hakları Saklıdır.</p></footer>
 

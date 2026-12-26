@@ -240,6 +240,6 @@ export const createOrderSchema = checkoutValidationSchema.extend({
 });
 
 export const orderTrackingLookupSchema = z.object({
-  orderNumber: z.string().min(3).max(64).trim(),
-  contact: z.string().min(5).max(254).trim(),
+  orderNumber: z.string().trim().min(3).max(64),
+  contact: z.string().trim().min(5).max(254),
 });

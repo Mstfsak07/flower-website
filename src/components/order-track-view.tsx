@@ -3,23 +3,20 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import type { z } from "zod";
+import { orderTrackingLookupSchema as schema } from "@/lib/schemas";
 
 import { getLocalizedProduct, getProductById } from "@/lib/data";
 import type { Locale } from "@/lib/locale";
 import type { Order } from "@/lib/types";
 import { formatLocalizedDate, formatPrice } from "@/lib/utils";
 
-const schema = z.object({
-  orderNumber: z.string().min(3),
-  contact: z.string().min(5),
-});
 
 const copy = {
   tr: {
     contact: "Telefon veya E-posta",
     created: "tarihinde oluşturuldu.",
-    emptyDefault: "Demo sistemde örnek sipariş numarası olarak `CK-24041101` kullanabilirsin.",
+    emptyDefault: "Sipariş numaranızı ve siparişte kullandığınız telefon veya e-posta adresini girin.",
     emptyResult: "Takip sonucu",
     emptyTitle: "Sipariş bilgisi burada görünecek.",
     found: "Sipariş Bulundu",
@@ -36,7 +33,7 @@ const copy = {
   en: {
     contact: "Phone or Email",
     created: "created on.",
-    emptyDefault: "You can use `CK-24041101` as a sample order number in the demo system.",
+    emptyDefault: "Enter the order number and the phone or email used to order.",
     emptyResult: "Tracking result",
     emptyTitle: "Order details will appear here.",
     found: "Order Found",
@@ -68,11 +65,13 @@ export function OrderTrackView({ locale = "tr" }: { locale?: Locale }) {
         onSubmit={form.handleSubmit(async (values) => {
           setResultOrderNumber(values.orderNumber);
           setLookupError(null);
+          setOrder(null);
 
           const query = new URLSearchParams({ contact: values.contact });
           const response = await fetch(
             `/api/orders/${encodeURIComponent(values.orderNumber)}/track?${query.toString()}`,
-          );
+          ).catch(() => null);
+          if (!response) { setLookupError(locale === "tr" ? "Bağlantınızı kontrol edip tekrar deneyin." : "Please try again."); return; }
           if (!response.ok) {
             const errorBody = (await response.json().catch(() => null)) as { message?: string } | null;
             setOrder(null);
@@ -92,7 +91,7 @@ export function OrderTrackView({ locale = "tr" }: { locale?: Locale }) {
           {t.orderNumber}
           <input
             className="rounded-2xl border border-[var(--color-line)] bg-white px-4 py-3 outline-none"
-            placeholder="CK-24041101"
+            required minLength={3} maxLength={64}
             {...form.register("orderNumber")}
           />
         </label>
@@ -100,7 +99,7 @@ export function OrderTrackView({ locale = "tr" }: { locale?: Locale }) {
           {t.contact}
           <input
             className="rounded-2xl border border-[var(--color-line)] bg-white px-4 py-3 outline-none"
-            placeholder="0532..."
+            required minLength={5} maxLength={254}
             {...form.register("contact")}
           />
         </label>
@@ -111,9 +110,14 @@ export function OrderTrackView({ locale = "tr" }: { locale?: Locale }) {
         >
           {form.formState.isSubmitting ? t.submitting : t.show}
         </button>
+        {Object.keys(form.formState.errors).length > 0 && <p role="alert">{locale === "tr" ? "Sipariş numarasını ve iletişim bilginizi kontrol edin." : "Check the order number and contact information."}</p>}
+        <a className="block rounded-full bg-[#28573e] px-5 py-3 text-center text-sm font-semibold text-white" target="_blank" rel="noopener noreferrer"
+          href={"https://wa.me/905316442880?text=" + encodeURIComponent(locale === "tr" ? "Merhaba, WhatsApp üzerinden verdiğim siparişin durumunu öğrenebilir miyim?" : "Hello, can I check my WhatsApp order?")}>
+          {locale === "tr" ? "WhatsApp siparişimin durumunu sor" : "Check my WhatsApp order"}
+        </a>
       </form>
 
-      <div className="panel p-8">
+      <div aria-live="polite" className="panel min-w-0 break-words p-6">
         {order ? (
           <div className="space-y-6">
             <div>
