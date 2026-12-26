@@ -350,15 +350,14 @@ export function HomeHeroSlider({
                 </div>
 
                 <div className="relative hidden min-h-[560px] bg-[#f5efeb] lg:block">
-                  <Image
+                  {active && <Image
                     alt={slide.imageAlt[locale]}
                     className="object-cover"
                     fill
-                    loading="eager"
-                    preload={index === 0}
-                    sizes="(min-width: 1024px) 45vw, 100vw"
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    sizes="(min-width: 1240px) 560px, 45vw"
                     src={slide.imageUrl}
-                  />
+                  />}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
                   {slide.featuredProduct ? (
                     <FeaturedProductCard locale={locale} product={slide.featuredProduct} />
@@ -374,7 +373,7 @@ export function HomeHeroSlider({
                   )}
                 </div>
 
-                <MobileVisualCard locale={locale} slide={slide} />
+                {active && <MobileVisualCard locale={locale} slide={slide} />}
               </motion.div>
             );
           })}

@@ -1,12 +1,11 @@
 "use client";
-import { whatsappLink } from "@/lib/site-config";
+import { whatsappBase, whatsappLink } from "@/lib/site-config";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { MessageCircle, Search } from "lucide-react";
 import { available } from "@/lib/flower-stock";
-import sources from "../../../tools/flower-catalog/sources.json";
 import { getCategoriesByGroup, getLocalizedCategory, getLocalizedProduct, getProductsByCategory } from "@/lib/data";
 import { displayPrice, salePrice } from "@/lib/flower-prices";
 import type { Locale } from "@/lib/locale";
@@ -14,13 +13,20 @@ import type { Product } from "@/lib/types";
 
 export const money = (value: number, locale: Locale = "tr") => new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(value);
 
-export function FlowerImage({ src, alt, sizes }: { src: string; alt: string; sizes: string }) {
+export function FlowerImage({ src, alt, sizes, prominent=false }: { src: string; alt: string; sizes: string; prominent?:boolean }) {
   const [error, setError] = useState(0);
-  const source = sources.find(row => src.endsWith("/" + row.code + "." + row.images[0].split(".").pop()))?.images[0];
+  const [source,setSource] = useState<string>();
+  async function retry() {
+    if (error || !src.startsWith("/riva-catalog/hd/")) return setError(n=>n+1);
+    try {
+      const {default:sources} = await import("../../../tools/flower-catalog/sources.json");
+      setSource(sources.find(row => src.endsWith("/" + row.code + "." + row.images[0].split(".").pop()))?.images[0]);
+    } finally { setError(1); }
+  }
   const fallback = source?.replace("/S/", error === 1 ? "/XL/" : error === 2 ? "/L/" : "/S/");
   if (error > 3 || (error && !fallback)) return <span role="img" aria-label={alt} className="absolute inset-0 grid place-items-center px-3 text-center font-noto-serif text-[#7d211d]">{alt}</span>;
   return <Image alt={alt} fill quality={90} sizes={sizes} src={error && fallback ? fallback : src}
-    unoptimized={error > 0 || src.startsWith("/api/flower-photo/")} referrerPolicy="no-referrer" onError={() => setError(n => n + 1)}
+    unoptimized={error > 0 || src.startsWith("/api/flower-photo/")} referrerPolicy="no-referrer" onError={retry} loading={prominent ? "eager" : "lazy"} fetchPriority={prominent ? "high" : "auto"}
     className="object-cover object-center transition-transform duration-500 motion-safe:group-hover:scale-[1.035]" />;
 }
 
@@ -52,7 +58,7 @@ export function BotanicalProductCard({ product: rawProduct, large = false, local
   return <article className="group flex min-w-0 flex-col items-start">
     <Link href={`/urun/${product.slug}`} prefetch={false} className="flex w-full flex-1 flex-col">
       <span className="relative block aspect-[10/11] overflow-hidden rounded-2xl bg-[#f4eee8] sm:rounded-3xl">
-        <FlowerImage src={product.images[0].imageUrl} alt={product.name} sizes={large ? "(max-width:767px) 100vw, (max-width:1023px) 50vw, 480px" : "(max-width:767px) 50vw, (max-width:1023px) 34vw, 384px"} />
+        <FlowerImage src={product.images[0].imageUrl} alt={product.name} sizes={large ? "(max-width:767px) 100vw, (max-width:1023px) 50vw, (max-width:1240px) 32vw, 360px" : "(max-width:767px) calc(50vw - 24px), (max-width:1023px) 33vw, (max-width:1240px) 24vw, 280px"} />
       </span>
       <span className="mb-1 mt-4 text-[10px] font-bold uppercase tracking-widest text-[#80584b]">{product.shortDescription}</span>
       <h3 className="font-noto-serif text-base font-bold leading-snug text-[#342d29] group-hover:text-[#922821] sm:text-lg">{product.name}</h3>
@@ -95,5 +101,5 @@ export function StorefrontPage({ products, locale, initialQuery = "" }: { produc
 export function ArrangementsPage({ products, locale }: { products: Product[]; locale: Locale }) {
   const tr = locale === "tr";
   const items = getProductsByCategory("aranjmanlar", products);
-  return <div><section className="mx-auto max-w-[1240px] px-5 pb-12 pt-14 text-center lg:px-8"><p className="text-xs font-extrabold uppercase tracking-[.25em] text-[#a52d26]">{tr?"Riva imza koleksiyonu":"Riva signature collection"}</p><h1 className="mt-4 font-noto-serif text-4xl font-bold md:text-6xl">{tr?<>Her köşeye biraz <i className="font-normal text-[#a52d26]">doğa.</i></>:<>A touch of <i className="font-normal text-[#a52d26]">nature</i> in every corner.</>}</h1><p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#6e6761]">{tr?"El işçiliği seramikler, doğal kutular ve mevsimin en güzel çiçekleriyle hazırlanan atölye tasarımları.":"Atelier designs made with handcrafted ceramics, natural boxes and the finest seasonal flowers."}</p></section><section className="mx-auto grid max-w-[1240px] gap-12 px-5 md:grid-cols-2 lg:grid-cols-3 lg:px-8">{items.map(p=><BotanicalProductCard key={p.id} product={p} large locale={locale}/>)}</section><section className="mx-auto my-20 max-w-[1180px] overflow-hidden rounded-[32px] bg-[#f0dfd6] px-8 py-12 md:px-14"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#8c332d]">{tr?"Kişiye özel":"Bespoke"}</p><h2 className="mt-3 max-w-xl font-noto-serif text-3xl font-bold md:text-5xl">{tr?"Hayalinizdeki aranjmanı birlikte tasarlayalım.":"Let's design the arrangement you imagine."}</h2><a href="https://wa.me/905316442880" className="mt-7 inline-flex rounded-full bg-[#aa2e28] px-6 py-3 text-sm font-bold text-white">{tr?"WhatsApp'tan yazın":"Message us on WhatsApp"} →</a></section></div>;
+  return <div><section className="mx-auto max-w-[1240px] px-5 pb-12 pt-14 text-center lg:px-8"><p className="text-xs font-extrabold uppercase tracking-[.25em] text-[#a52d26]">{tr?"Riva imza koleksiyonu":"Riva signature collection"}</p><h1 className="mt-4 font-noto-serif text-4xl font-bold md:text-6xl">{tr?<>Her köşeye biraz <i className="font-normal text-[#a52d26]">doğa.</i></>:<>A touch of <i className="font-normal text-[#a52d26]">nature</i> in every corner.</>}</h1><p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-[#6e6761]">{tr?"El işçiliği seramikler, doğal kutular ve mevsimin en güzel çiçekleriyle hazırlanan atölye tasarımları.":"Atelier designs made with handcrafted ceramics, natural boxes and the finest seasonal flowers."}</p></section><section className="mx-auto grid max-w-[1240px] gap-12 px-5 md:grid-cols-2 lg:grid-cols-3 lg:px-8">{items.map(p=><BotanicalProductCard key={p.id} product={p} large locale={locale}/>)}</section><section className="mx-auto my-20 max-w-[1180px] overflow-hidden rounded-[32px] bg-[#f0dfd6] px-8 py-12 md:px-14"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#8c332d]">{tr?"Kişiye özel":"Bespoke"}</p><h2 className="mt-3 max-w-xl font-noto-serif text-3xl font-bold md:text-5xl">{tr?"Hayalinizdeki aranjmanı birlikte tasarlayalım.":"Let's design the arrangement you imagine."}</h2><a href={whatsappBase} rel="noopener noreferrer" target="_blank" className="mt-7 inline-flex rounded-full bg-[#28573e] px-6 py-3 text-sm font-bold text-white">{tr?"WhatsApp'tan yazın":"Message us on WhatsApp"} →</a></section></div>;
 }

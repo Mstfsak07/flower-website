@@ -25,7 +25,18 @@ async function worker() {
         !url.pathname.startsWith("/cicek/" + code + "-") || !/\.(png|jpg)$/i.test(url.pathname)) {
       throw Error("Invalid catalog asset " + code);
     }
+    const file = code + "." + url.pathname.split(".").pop();
+    const target = new URL(file, dest);
     let best;
+    try {
+      const bytes = await readFile(target);
+      const {width,height} = await sharp(bytes).metadata();
+      if (width && height) best = {bytes,width,height,edge:Math.min(width,height),size:"cached"};
+    } catch { /* Fresh build or unreadable local asset. */ }
+    if (best?.edge >= 960) {
+      results.push({code,size:best.size,width:best.width,height:best.height});
+      continue;
+    }
     for (const size of ["XL", "L", "M", "S"]) {
       try {
         const candidate = await download(url.href.replace("/S/", "/" + size + "/"));
@@ -35,12 +46,17 @@ async function worker() {
         console.warn(code, size, error.message);
       }
     }
+    if (!best || best.edge < 720) {
+      try {
+        const original = await download("https://rivacicekantalya.com/riva-catalog/hd/" + file);
+        if (!best || original.edge > best.edge) best = {...original, size:"HD"};
+      } catch { console.warn("HD copy unavailable:",code); }
+    }
     if (!best) {
       console.warn("Missing image:", code);
       continue;
     }
-    const file = code + "." + url.pathname.split(".").pop();
-    await writeFile(new URL(file, dest), best.bytes);
+    if (best.size !== "cached") await writeFile(target, best.bytes);
     results.push({code, size: best.size, width: best.width, height: best.height});
   }
 }
@@ -52,7 +68,5 @@ const hd = results.filter(row => Math.min(row.width, row.height) >= 720);
 console.log("Catalog HD:", hd.length, "/", rows.length);
 if (hd.length !== rows.length) {
   console.warn("Below 720px:", results.filter(row => Math.min(row.width, row.height) < 720));
-  if (process.env.VERCEL_GIT_COMMIT_REF === "catalog/hd-flower-cards") {
-    throw Error("Check image resolution before release");
-  }
+  throw Error("Check image resolution before release");
 }

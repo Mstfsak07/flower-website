@@ -17,7 +17,7 @@ export function BotanicalProductDetail({ product: original, similar, locale }: {
     <Link className="text-sm font-semibold text-[#7d211d]" href="/magaza">← {tr ? "Tüm çiçekler" : "All flowers"}</Link>
     <section className="mt-6 grid items-center gap-8 md:grid-cols-2 lg:gap-16">
       <div><div className="relative aspect-[10/11] overflow-hidden rounded-3xl bg-[#f4eee8]">
-        <FlowerImage key={index} src={(product.images[index] ?? product.images[0]).imageUrl} alt={product.name} sizes="(max-width:767px) 100vw, (max-width:1199px) 50vw, 600px"/>
+        <FlowerImage prominent key={index} src={(product.images[index] ?? product.images[0]).imageUrl} alt={product.name} sizes="(max-width:767px) 100vw, (max-width:1199px) 50vw, 540px"/>
       </div>
       {product.images.length > 1 && <div className="mt-4 flex gap-3 overflow-x-auto p-1">
         {product.images.map((image,i) => <button type="button" key={image.id} aria-pressed={index===i} onClick={()=>setIndex(i)}
