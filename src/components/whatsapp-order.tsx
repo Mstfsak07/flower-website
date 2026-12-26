@@ -52,11 +52,11 @@ export function WhatsAppOrder({locale,path,item,closed=false}:{locale:Locale;pat
   },[open]);
   const text = draft.trim() + (product && open && typeof window !== "undefined" ? "\n"+(item ? item+"\n" : "")+window.location.origin+path : "");
   const title = closed ? (tr ? "Stok bilgisi" : "Check availability") : tr ? "WhatsApp ile sipariş" : "Order on WhatsApp";
-  return <div ref={box} className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] right-4 z-[80] flex flex-col items-end gap-3 lg:bottom-6 lg:right-6">
+  return <div ref={box} className="wa-panel fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] right-4 z-[80] flex flex-col items-end gap-3 lg:bottom-6 lg:right-6">
     {open && <section role="dialog" aria-label={title} id="wa-order" className="max-h-[calc(100dvh-12rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl border border-stone-200 bg-white text-stone-900 shadow-2xl lg:max-h-[calc(100dvh-8rem)]">
       <div className="flex items-center justify-between bg-[#174c37] px-5 py-4 text-white">
         <div><p className="text-xs text-emerald-100">Riva Çiçekçilik</p><h2 className="mt-1 font-noto-serif text-lg font-bold">{title}</h2></div>
-        <button ref={closeButton} aria-label={tr?"Kapat":"Close"} onClick={()=>{setOpen(false);toggle.current?.focus();}} className="rounded-full p-2 hover:bg-white/15"><X size={20}/></button>
+        <button ref={closeButton} aria-label={tr?"Kapat":"Close"} onClick={()=>{setOpen(false);toggle.current?.focus();}} className="rounded-full p-3 hover:bg-white/15"><X size={20}/></button>
       </div>
       <div className="p-4">
         <p className="mb-3 text-sm">{tr?"Bir mesaj seçip düzenleyebilirsiniz.":"Choose a message and edit it."}</p>
@@ -68,7 +68,7 @@ export function WhatsAppOrder({locale,path,item,closed=false}:{locale:Locale;pat
       </div>
     </section>}
     <button ref={toggle} type="button" onClick={()=>setOpen(v=>!v)} aria-label={title} aria-expanded={open} aria-controls={open?"wa-order":undefined}
-      className="relative grid size-14 place-items-center rounded-full bg-[#28573e] text-white shadow-[0_8px_24px_#14532d40] ring-2 ring-white transition-transform hover:scale-105">
+      className="relative grid size-12 lg:size-14 place-items-center rounded-full bg-[#28573e] text-white shadow-[0_8px_24px_#14532d40] ring-2 ring-white transition-transform hover:scale-105">
       {!open && <span aria-hidden className="absolute inset-1 rounded-full bg-emerald-500/40 motion-safe:animate-[ping_2.6s_ease-out_infinite]"/>}
       {open ? <X/> : <><MessageCircle className="relative" size={34} strokeWidth={1.9}/><Phone className="absolute" size={15} fill="currentColor"/></>}
     </button>

@@ -283,7 +283,7 @@ export function HomeHeroSlider({
   return (
     <section className="mx-auto max-w-[1240px] px-4 pb-10 pt-6 md:px-8 md:pb-16 md:pt-12">
       <div
-        aria-label={locale === "tr" ? "Ana sayfa vitrin sliderı" : "Homepage featured carousel"}
+        aria-label={locale === "tr" ? "Ana sayfa vitrini" : "Homepage featured carousel"}
         aria-roledescription="carousel"
         className="relative grid overflow-hidden rounded-2xl border border-[#e8dfd5] bg-white pb-16 shadow-[0_18px_60px_-34px_rgba(70,50,40,0.24)] lg:pb-0"
         onBlurCapture={(event) => {
@@ -380,31 +380,30 @@ export function HomeHeroSlider({
           })}
         </div>
 
-        <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#e8dfd5] bg-[#fcf9f4]/94 px-2 py-1.5 shadow-lg backdrop-blur-md lg:bottom-auto lg:left-auto lg:right-5 lg:top-5 lg:translate-x-0">
+        <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-[#e8dfd5] bg-[#fcf9f4]/94 px-2 py-1.5 shadow-lg backdrop-blur-md lg:bottom-auto lg:left-auto lg:right-5 lg:top-5 lg:translate-x-0">
           <button
-            aria-label={locale === "tr" ? "Önceki slide" : "Previous slide"}
-            className="grid size-9 place-items-center rounded-full text-[#881414] transition hover:bg-[#f5efeb] focus-visible:bg-[#f5efeb]"
+            aria-label={locale === "tr" ? "Önceki slayt" : "Previous slide"}
+            className="grid size-10 shrink-0 place-items-center rounded-full text-[#881414] transition hover:bg-[#f5efeb] focus-visible:bg-[#f5efeb]"
             onClick={() => showSlide(activeIndex - 1)}
             type="button"
           >
             <ChevronLeft className="size-4" />
           </button>
-          <div className="flex items-center gap-1" role="tablist">
+          <div className="flex items-center gap-1" role="group" aria-label={locale === "tr" ? "Slayt seçimi" : "Select slide"}>
             {visibleSlides.map((slide, index) => (
               <button
-                aria-label={`${locale === "tr" ? "Slide" : "Slide"} ${index + 1}: ${slide.title[locale]}`}
-                aria-selected={index === activeIndex}
-                className={`h-2 rounded-full transition-[width,background-color] duration-300 ${index === activeIndex ? "w-6 bg-[#881414]" : "w-2 bg-[#d9c7bd] hover:bg-[#aa2e28]"}`}
+                aria-label={`${locale === "tr" ? "Slayt" : "Slide"} ${index + 1}: ${slide.title[locale]}`}
+                aria-pressed={index === activeIndex}
+                className="grid size-6 place-items-center rounded-full after:size-2 after:rounded-full after:bg-[#806761] aria-pressed:after:w-5 aria-pressed:after:bg-[#881414]"
                 key={slide.id}
                 onClick={() => showSlide(index)}
-                role="tab"
                 type="button"
               />
             ))}
           </div>
           <button
-            aria-label={locale === "tr" ? "Sonraki slide" : "Next slide"}
-            className="grid size-9 place-items-center rounded-full text-[#881414] transition hover:bg-[#f5efeb] focus-visible:bg-[#f5efeb]"
+            aria-label={locale === "tr" ? "Sonraki slayt" : "Next slide"}
+            className="grid size-10 shrink-0 place-items-center rounded-full text-[#881414] transition hover:bg-[#f5efeb] focus-visible:bg-[#f5efeb]"
             onClick={() => showSlide(activeIndex + 1)}
             type="button"
           >
@@ -418,7 +417,7 @@ export function HomeHeroSlider({
                 : locale === "tr" ? "Otomatik geçişi duraklat" : "Pause automatic rotation"
             }
             aria-pressed={isUserPaused}
-            className="grid size-9 place-items-center rounded-full text-[#881414] transition hover:bg-[#f5efeb] focus-visible:bg-[#f5efeb]"
+            className="grid size-10 shrink-0 place-items-center rounded-full text-[#881414] transition hover:bg-[#f5efeb] focus-visible:bg-[#f5efeb]"
             onClick={() => setIsUserPaused((paused) => !paused)}
             type="button"
           >
@@ -433,7 +432,7 @@ export function HomeHeroSlider({
 function HeroLink({ cta, locale }: { cta: HeroCta; locale: Locale }) {
   const className =
     cta.tone === "whatsapp"
-      ? "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 text-[13px] font-bold text-white shadow-[0_6px_20px_rgba(37,211,102,.25)] transition hover:-translate-y-0.5 hover:bg-[#20bd5a]"
+      ? "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#28573e] px-6 text-[13px] font-bold text-white shadow-[0_6px_20px_rgba(40,87,62,.25)] transition hover:-translate-y-0.5 hover:bg-[#173e2b]"
       : cta.tone === "neutral"
         ? "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#e8dfd5] bg-[#f5efeb] px-6 text-[13px] font-semibold text-[#221a1a] transition hover:bg-white"
         : "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#881414] px-6 text-[13px] font-bold text-white shadow-[0_6px_20px_rgba(136,20,20,.2)] transition hover:-translate-y-0.5 hover:bg-[#aa2e28]";

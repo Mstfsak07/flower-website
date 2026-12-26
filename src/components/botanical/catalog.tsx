@@ -41,7 +41,7 @@ export function AskPrice({product, locale}: {product: Product; locale: Locale}) 
     </div>}
     <a href={whatsappLink(text)} target="_blank" rel="noopener noreferrer"
       aria-label={label + " · " + product.name + (tr ? " için WhatsApp'tan bilgi al" : " · Enquire on WhatsApp")}
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#28573e] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173e2b] sm:text-sm">
+      className="inline-flex max-w-full min-h-11 items-center justify-center gap-2 rounded-full bg-[#28573e] px-2 sm:px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173e2b] sm:text-sm">
       <MessageCircle size={16} aria-hidden />{label}
     </a>
   </div>;
@@ -84,7 +84,7 @@ export function StorefrontPage({ products, locale, initialQuery = "" }: { produc
       </label>
     </div>
     <div id="shop-filters" className="mt-7 flex scroll-mt-24 flex-wrap gap-2">
-      {filters.map(([key,label]) => <button key={key} aria-pressed={filter === key} onClick={()=>setFilter(key)} className={`rounded-full px-4 py-2.5 text-xs font-bold transition ${filter===key ? "bg-[#942820] text-white" : "border border-[#dfd4cb] bg-white text-[#625b55] hover:border-[#942820]"}`}>{label}</button>)}
+      {filters.map(([key,label]) => <button key={key} aria-pressed={filter === key} onClick={()=>setFilter(key)} className={`min-h-11 rounded-full px-4 py-2.5 text-xs font-bold transition ${filter===key ? "bg-[#942820] text-white" : "border border-[#dfd4cb] bg-white text-[#625b55] hover:border-[#942820]"}`}>{label}</button>)}
     </div>
     <p aria-live="polite" className="my-6 text-sm text-[#625b55]">{visible.length} {tr ? "ürün" : "designs"} · {tr ? "Fiyat ve teslimatı WhatsApp’tan teyit edin." : "Confirm prices and delivery on WhatsApp."}</p>
     {visible.length === 0 && <button className="font-bold underline" onClick={()=>{setQuery("");setFilter("all");}}>{tr ? "Aramayı ve filtreleri temizle" : "Clear search and filters"}</button>}
