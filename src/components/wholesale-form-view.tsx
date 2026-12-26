@@ -1,7 +1,7 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { wholesaleInquirySchema } from "@/lib/schemas";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -9,21 +9,20 @@ import { z } from "zod";
 import { useWholesaleQuote } from "@/components/providers/wholesale-quote-provider";
 import type { Locale } from "@/lib/locale";
 
-const schema = z.object({
-  fullName: z.string().min(2),
-  companyName: z.string().optional(),
-  phone: z.string().min(10),
-  email: z.string().email(),
-  city: z.string().min(2),
-  district: z.string().min(2),
-  eventType: z.string().min(2),
-  eventDate: z.string().min(1),
-  quantity: z.string().optional(),
-  budget: z.string().min(1),
-  details: z.string().min(10),
-});
-
-type FormValues = z.infer<typeof schema>;
+type FormValues = Record<Exclude<keyof z.input<typeof wholesaleInquirySchema>, "items">,string>;
+const hints: Record<keyof FormValues,string> = {
+  fullName:"Ad ve soyadınızı 2–128 karakterle yazın.",
+  companyName:"Firma adı en fazla 128 karakter olabilir.",
+  phone:"Alan koduyla birlikte 10–15 rakam girin.",
+  email:"Geçerli bir e-posta adresi girin.",
+  city:"Şehir adı 2–64 karakter olmalı.",
+  district:"İlçe adı 2–64 karakter olmalı.",
+  eventType:"İhtiyacınızı 2–128 karakterle belirtin.",
+  eventDate:"Geçerli bir tarih seçin.",
+  quantity:"1 ile 1.000.000 arasında tam sayı girin.",
+  budget:"Pozitif bir bütçe girin (en fazla 99.999.999,99 TL).",
+  details:"Talebinizi 10–4.000 karakterle açıklayın.",
+};
 
 const formFields: Array<{
   autoComplete?: string;
@@ -46,8 +45,9 @@ export function WholesaleFormView({ locale }: { locale: Locale }) {
   const { clearItems, items, totalQuantity } = useWholesaleQuote();
   const [successMessage, setSuccessMessage] = useState("");
   const tr = locale === "tr";
+  const pending = useRef(false);
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+
     defaultValues: { city: "Antalya" },
   });
 
@@ -56,48 +56,44 @@ export function WholesaleFormView({ locale }: { locale: Locale }) {
       className="rounded-[1.75rem] border border-[#e4d8d0] bg-white p-5 shadow-[0_24px_70px_-45px_rgba(70,50,40,.35)] sm:p-8"
       noValidate
       onSubmit={form.handleSubmit(async (values) => {
+        if (pending.current) return;
         setSuccessMessage("");
-        form.clearErrors("root");
-        const quantity = items.length > 0 ? totalQuantity : Number(values.quantity);
-        if (!Number.isInteger(quantity) || quantity <= 0) {
-          form.setError("quantity", {
-            message: tr ? "Geçerli bir tahmini adet girin." : "Enter a valid estimated quantity.",
-          });
+        form.clearErrors();
+        const parsed = wholesaleInquirySchema.safeParse({
+          ...values, budget:Number(values.budget),
+          quantity:items.length ? totalQuantity : Number(values.quantity),
+          items:items.map(({wholesaleProductId,quantity})=>({wholesaleProductId,quantity})),
+        });
+        if (!parsed.success) {
+          for (const [index,issue] of parsed.error.issues.entries()) {
+            const key = issue.path[0] as keyof FormValues;
+            if (key in hints) form.setError(key,{message:tr ? hints[key] : "Please check this field."},{shouldFocus:index===0});
+            else form.setError("root",{message:tr ? "Teklif listenizi kontrol edin." : "Check your quote list."});
+          }
           return;
         }
-
+        pending.current = true;
         try {
           const response = await fetch("/api/wholesale-inquiries", {
-            body: JSON.stringify({
-              ...values,
-              budget: Number(values.budget),
-              items: items.map((item) => ({
-                wholesaleProductId: item.wholesaleProductId,
-                quantity: item.quantity,
-              })),
-              quantity,
-            }),
+            body: JSON.stringify(parsed.data),
             headers: { "Content-Type": "application/json" },
             method: "POST",
           });
-          const result = (await response.json().catch(() => ({}))) as { error?: string };
-          if (!response.ok) {
-            throw new Error(result.error || (tr ? "Teklif talebi kaydedilemedi." : "The quote request could not be saved."));
+          const result = (await response.json().catch(() => ({}))) as { ok?:boolean; inquiry?:{id?:string}; error?:string };
+          if (response.status !== 201 || !result.ok || !result.inquiry?.id) {
+            const message = result.error || (tr ? "Teklif talebi kaydedilemedi." : "The quote request could not be saved.");
+            form.setError("root",{message});
+            return;
           }
-
           const message = tr ? "Teklif talebiniz başarıyla kaydedildi." : "Your quote request was saved successfully.";
           setSuccessMessage(message);
           toast.success(message);
           clearItems();
           form.reset({ city: "Antalya" });
-        } catch (error) {
-          const message = error instanceof Error
-            ? error.message
-            : tr
-              ? "Teklif talebi kaydedilemedi."
-              : "The quote request could not be saved.";
-          form.setError("root", { message });
-          toast.error(message);
+        } catch {
+          form.setError("root", {message:tr ? "Kayıt doğrulanamadı. Bağlantınızı kontrol edin." : "Could not verify submission."});
+        } finally {
+          pending.current = false;
         }
       })}
     >
@@ -109,7 +105,7 @@ export function WholesaleFormView({ locale }: { locale: Locale }) {
           {tr ? "İhtiyacınızı anlatın" : "Tell us what you need"}
         </h3>
         <p className="mt-2 text-sm leading-6 text-[#6e6761]">
-          {tr ? "Zorunlu alanları doldurarak talebinizi iletin." : "Complete the required fields to submit your request."}
+          {tr ? "* işaretli alanlar zorunludur." : "Fields marked * are required."}
         </p>
       </div>
 
@@ -118,36 +114,39 @@ export function WholesaleFormView({ locale }: { locale: Locale }) {
           const errorId = `${field.name}-error`;
           const hasError = Boolean(form.formState.errors[field.name]);
           return (
-            <label className="grid gap-2 text-sm font-bold text-[#352c28]" key={field.name}>
-              {field.label[locale]}
+            <label className="grid min-w-0 gap-2 text-sm font-bold text-[#352c28]" key={field.name}>
+              <span>{field.label[locale]}{field.name !== "companyName" && " *"}</span>
               <input
+                required={field.name !== "companyName"}
+                step={field.name === "budget" ? "0.01" : undefined}
                 aria-describedby={hasError ? errorId : undefined}
                 aria-invalid={hasError}
                 autoComplete={field.autoComplete}
-                className="min-h-12 rounded-xl border border-[#d9ccc3] bg-[#fffdfa] px-4 font-normal outline-none transition focus:border-[#aa2e28] focus:ring-2 focus:ring-[#aa2e28]/15"
-                min={field.type === "number" ? 1 : undefined}
+                className="min-h-12 min-w-0 w-full rounded-xl border border-[#d9ccc3] bg-[#fffdfa] px-4 font-normal outline-none transition focus:border-[#aa2e28] focus:ring-2 focus:ring-[#aa2e28]/15"
+                min={field.type === "number" ? 0.01 : undefined}
                 type={field.type ?? "text"}
                 {...form.register(field.name)}
               />
               {hasError ? (
                 <span className="text-xs font-medium text-[#aa2e28]" id={errorId}>
-                  {tr ? "Bu alanı kontrol edin." : "Please check this field."}
+                  {form.formState.errors[field.name]?.message}
                 </span>
               ) : null}
             </label>
           );
         })}
 
-        <label className="grid gap-2 text-sm font-bold text-[#352c28]">
+        <label className="grid min-w-0 gap-2 text-sm font-bold text-[#352c28]">
           {items.length > 0
             ? (tr ? "Listedeki Toplam Miktar" : "Total Listed Quantity")
-            : (tr ? "Tahmini Adet" : "Estimated Quantity")}
+            : (tr ? "Tahmini Adet *" : "Estimated Quantity *")}
           <input
             aria-describedby={form.formState.errors.quantity ? "quantity-error" : undefined}
             aria-invalid={Boolean(form.formState.errors.quantity)}
-            className="min-h-12 rounded-xl border border-[#d9ccc3] bg-[#fffdfa] px-4 font-normal outline-none transition focus:border-[#aa2e28] focus:ring-2 focus:ring-[#aa2e28]/15 read-only:bg-[#f3eee9]"
+            className="min-h-12 min-w-0 w-full rounded-xl border border-[#d9ccc3] bg-[#fffdfa] px-4 font-normal outline-none transition focus:border-[#aa2e28] focus:ring-2 focus:ring-[#aa2e28]/15 read-only:bg-[#f3eee9]"
             key={items.length > 0 ? "quote-total" : "manual-quantity"}
             min={1}
+            required={!items.length}
             readOnly={items.length > 0}
             type="number"
             value={items.length > 0 ? totalQuantity : undefined}
@@ -162,8 +161,8 @@ export function WholesaleFormView({ locale }: { locale: Locale }) {
       </div>
 
       <label className="mt-5 grid gap-2 text-sm font-bold text-[#352c28]">
-        {tr ? "Talep Ayrıntıları" : "Request Details"}
-        <textarea
+        {tr ? "Talep Ayrıntıları *" : "Request Details *"}
+        <textarea required
           aria-describedby={form.formState.errors.details ? "details-error" : undefined}
           aria-invalid={Boolean(form.formState.errors.details)}
           className="min-h-36 rounded-xl border border-[#d9ccc3] bg-[#fffdfa] px-4 py-3 font-normal outline-none transition focus:border-[#aa2e28] focus:ring-2 focus:ring-[#aa2e28]/15"
@@ -172,7 +171,7 @@ export function WholesaleFormView({ locale }: { locale: Locale }) {
         />
         {form.formState.errors.details ? (
           <span className="text-xs font-medium text-[#aa2e28]" id="details-error">
-            {tr ? "Lütfen talebinizi biraz daha ayrıntılı yazın." : "Please provide a little more detail."}
+            {form.formState.errors.details.message}
           </span>
         ) : null}
       </label>

@@ -17,15 +17,7 @@ export function WholesaleQuoteList({ locale }: { locale: Locale }) {
   const tr = locale === "tr";
   const { items, removeItem, updateQuantity, whatsappHref } = useWholesaleQuote();
 
-  if (items.length === 0) {
-    return (
-      <div className="rounded-[1.5rem] border border-dashed border-[#d9cbc1] bg-[#fcf9f4] px-5 py-6 text-sm leading-6 text-[#6e6761]">
-        {tr
-          ? "Katalogdan ürün eklediğinizde düzenlenebilir teklif listeniz burada görünür."
-          : "Your editable quote list will appear here after you add products from the catalog."}
-      </div>
-    );
-  }
+  if (items.length === 0) return null;
 
   return (
     <section aria-labelledby="quote-list-heading" className="rounded-[1.75rem] border border-[#d9e3db] bg-[#edf3eb] p-5 sm:p-7">

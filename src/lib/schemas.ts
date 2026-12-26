@@ -202,14 +202,14 @@ export const wholesaleInquirySchema = z
   .object({
     fullName: z.string().trim().min(2).max(128),
     companyName: z.string().trim().max(128).optional(),
-    phone: z.string().trim().min(10).max(24),
+    phone: z.string().trim().max(24).regex(/^\+?[0-9 ()-]+$/).refine(value => /^\d{10,15}$/.test(value.replace(/\D/g, ""))),
     email: z.string().trim().email().max(254),
     city: z.string().trim().min(2).max(64),
     district: z.string().trim().min(2).max(64),
     eventType: z.string().trim().min(2).max(128),
     eventDate: z.iso.date(),
     quantity: z.number().int().positive().max(1_000_000),
-    budget: z.number().positive().max(100_000_000),
+    budget: z.number().positive().max(99_999_999.99).multipleOf(0.01),
     details: z.string().trim().min(10).max(4_000),
     items: z.array(wholesaleQuoteItemSchema).max(50).optional().default([]),
   })

@@ -30,7 +30,7 @@ export class WholesaleInquiryError extends Error {
 export async function createValidatedWholesaleInquiry(input: WholesaleInquiryInput) {
   if (env.isDemoMode) {
     throw new WholesaleInquiryError(
-      "Teklif kayıt sistemi henüz yapılandırılmamış.",
+      "Talebiniz kaydedilemedi. Lütfen daha sonra tekrar deneyin.",
       503,
       "DATABASE_UNCONFIGURED",
     );
