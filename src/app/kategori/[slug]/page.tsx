@@ -80,8 +80,8 @@ export default async function CategoryPage({
   return (
     <div className={`${sans.className} min-h-screen overflow-x-hidden bg-[#fcf9f4] text-[#1c1c19]`}>
       <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_14%_8%,rgba(255,146,72,0.16),transparent_22%),radial-gradient(circle_at_88%_18%,rgba(68,128,100,0.14),transparent_24%),linear-gradient(180deg,#fcf9f4_0%,#f6f3ee_100%)]" />
-      <main className="mx-auto max-w-7xl px-6 pb-20 pt-32">
-        <nav aria-label="breadcrumb" className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#8c716d]">
+      <div className="mx-auto max-w-7xl px-6 pb-20 pt-32">
+        <nav aria-label="breadcrumb" className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#69534f]">
           <Link className="hover:text-[#aa2e28]" href="/">{t.home}</Link>
           <span className="mx-2">/</span>
           <Link className="hover:text-[#aa2e28]" href="/magaza">{t.shop}</Link>
@@ -99,7 +99,7 @@ export default async function CategoryPage({
           <div className="mt-6 grid gap-5">
             {groups.map((group) => (
               <div key={group.title}>
-                <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8c716d]">{group.title}</div>
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#69534f]">{group.title}</div>
                 <div className="flex flex-wrap gap-2">
                   {group.items.map((item) => {
                     const label = getLocalizedCategory(item, locale).name;
@@ -140,7 +140,7 @@ export default async function CategoryPage({
             </Link>
           </section>
         )}
-      </main>
+      </div>
     </div>
   );
 }

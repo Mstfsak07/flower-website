@@ -62,3 +62,6 @@ next-env.d.ts
 /.qa
 
 /public/riva-catalog/
+
+# Local notification payloads
+/.runtime/notification-outbox.jsonl

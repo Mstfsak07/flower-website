@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
-import { requireAdmin } from "@/lib/admin-guard";
+import { sameAdminOrigin } from "@/lib/admin-origin";
+import { requireAdmin, readCurrentAdminUser } from "@/lib/admin-guard";
 import { getAdminSettingsRepo } from "@/lib/repositories/admin-repository";
 import { safeJson } from "@/lib/request";
 import { businessKey, businessSchema } from "@/lib/business";
 import { prisma } from "@/lib/prisma";
 import { readBusiness } from "@/lib/read-business";
-import { readCurrentAdminUser } from "@/lib/admin-guard";
 
 export async function GET(request: Request) {
   const deny = requireAdmin(request);
@@ -19,7 +19,7 @@ export async function PATCH(request: Request) {
   const deny = requireAdmin(request);
   if (deny) return deny;
 
-  if (!await readCurrentAdminUser() || request.headers.get("origin") !== new URL(request.url).origin)
+  if (!await readCurrentAdminUser() || !sameAdminOrigin(request))
     return NextResponse.json({ok:false},{status:403});
   const payload = await safeJson<Record<string, unknown>>(request);
   if (!payload.ok) return payload.response;

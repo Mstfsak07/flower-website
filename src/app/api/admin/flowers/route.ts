@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { z } from "zod";
+import { sameAdminOrigin } from "@/lib/admin-origin";
 import { readCurrentAdminUser } from "@/lib/admin-guard";
 import { prisma } from "@/lib/prisma";
 import { products, categories } from "@/lib/data";
@@ -30,8 +31,7 @@ const conflict = () => fail("Bu ürün başka bir oturumda değişti. Sayfayı y
 
 export async function POST(request: Request) {
   if (!await readCurrentAdminUser()) return fail("Yönetici oturumu gerekli.",403);
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) return fail("Geçersiz istek kaynağı.",403);
+  if (!sameAdminOrigin(request)) return fail("Geçersiz istek kaynağı.",403);
   if (!process.env.DATABASE_URL) return fail("Kalıcı kayıt için veritabanı bağlantısı gerekiyor.",503);
   if (Number(request.headers.get("content-length")) > 4200000) return fail("Dosyalar çok büyük.",413);
 
