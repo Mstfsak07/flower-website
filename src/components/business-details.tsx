@@ -10,7 +10,7 @@ const english: typeof fields = {
   deliveryFee:"Delivery fees",
 };
 export async function BusinessDetails({locale}:{locale:Locale}) {
-  const {data} = await readBusiness();
+  const {data} = await readBusiness(locale);
   const tr = locale === "tr";
   return <>
     {missingFields(data).length > 0 && <p className="rounded-2xl bg-amber-50 p-4">

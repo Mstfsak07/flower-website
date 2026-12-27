@@ -150,6 +150,10 @@ export type Category = {
 };
 
 export type Product = {
+  /** Missing on records saved before currencies were supported: TRY. */
+  currency?: import("./money").Currency;
+  /** Shown under the description on the product page. */
+  note?: string;
   quoteOnly?: boolean;
   catalogTags?: string[];
   nameEn?: string;

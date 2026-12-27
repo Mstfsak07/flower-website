@@ -4,12 +4,13 @@ import { available } from "@/lib/flower-stock";
 import { useState } from "react";
 import Link from "next/link";
 import { getLocalizedProduct } from "@/lib/data";
+import type { DeliveryTexts } from "@/lib/delivery";
 import type { Locale } from "@/lib/locale";
 import type { Product } from "@/lib/types";
 import { AskPrice, BotanicalProductCard } from "./product-card";
 import { FlowerImage } from "./flower-image";
 
-export function BotanicalProductDetail({ product: original, similar, locale }: { product: Product; similar: Product[]; locale: Locale }) {
+export function BotanicalProductDetail({ product: original, similar, locale, delivery }: { product: Product; similar: Product[]; locale: Locale; delivery?: DeliveryTexts | null }) {
   const product = getLocalizedProduct(original, locale);
   const [index, setIndex] = useState(0);
   const tr = locale === "tr";
@@ -30,7 +31,15 @@ export function BotanicalProductDetail({ product: original, similar, locale }: {
         <p className="text-xs font-semibold uppercase tracking-widest text-[#80584b]">{product.shortDescription} · {product.sku}</p>
         <h1 className="my-5 font-noto-serif text-3xl font-bold text-[#352c28] lg:text-5xl">{product.name}</h1>
         <p className="mb-3 max-w-md leading-7 text-[#625b55]">{product.description}</p>
+        {[product.note, delivery?.note].filter(Boolean).map(note => <p key={note} className="mb-3 max-w-md whitespace-pre-line rounded-2xl border border-[#ecd9b8] bg-[#fdf6e7] px-4 py-3 text-sm leading-6 text-[#5c4520]">{note}</p>)}
         <AskPrice product={product} locale={locale}/>
+        {delivery && (delivery.time || delivery.places.length > 0) && <div className="mt-6 max-w-md rounded-2xl border border-[#e8dfd5] bg-white px-4 py-3 text-sm leading-6 text-[#59413e]">
+          <h2 className="font-noto-serif text-base font-bold text-[#7d211d]">{tr ? "Teslimat" : "Delivery"}</h2>
+          {delivery.time && <p className="mt-1"><b>{tr ? "Saatler" : "Hours"}:</b> {delivery.time}</p>}
+          {delivery.places.length > 0 && <details className="mt-1"><summary className="cursor-pointer py-1 font-bold">{tr ? "Teslimat bölgeleri" : "Delivery areas"} ({delivery.places.length})</summary>
+            <ul className="mt-1 space-y-2">{delivery.places.map(place => <li key={place.district}><b>{place.district}</b>{place.fee && " · " + place.fee}<br/>{place.neighbourhoods}</li>)}</ul>
+          </details>}
+        </div>}
       </div>
     </section>
     <h2 className="mb-6 mt-14 font-noto-serif text-2xl font-bold">{tr ? "Diğer tasarımlar" : "More designs"}</h2>

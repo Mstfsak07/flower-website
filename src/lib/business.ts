@@ -10,6 +10,8 @@ export const fields = {
   deliveryArea:"Teslimat bölgesi", deliveryTime:"Teslimat süresi ve saatleri",
   deliveryFee:"Teslimat ücreti ve koşulları",
 };
+/** Managed on the delivery page. Kept here because legal pages list them with the business details. */
+export const deliveryFields: (keyof typeof fields)[] = ["deliveryArea","deliveryTime","deliveryFee"];
 export type Business = Record<keyof typeof fields, string>;
 export const keys = Object.keys(fields) as (keyof Business)[];
 export const defaults = Object.fromEntries(keys.map(key => [

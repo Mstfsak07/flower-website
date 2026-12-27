@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { products, categories } from "@/lib/data";
 import { itemPrefix, mediaPrefix, mediaPath } from "@/lib/live-flowers";
 import { slugify } from "@/lib/utils";
+import { currencies } from "@/lib/money";
 import type { Product } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -23,6 +24,7 @@ const command = z.discriminatedUnion("action", [
     description:z.string().trim().max(1500), tags:z.array(z.string().max(80)).min(1).max(40),
     quantity:z.number().int().min(0).max(999999).nullable(), closed:z.boolean(),
     price:z.number().int().min(1).max(99999999).nullable(), confirmed:z.boolean(),
+    currency:z.enum(currencies), note:z.string().trim().max(500),
     featured:z.boolean(), photos:z.array(z.string().max(180)).min(1).max(6),
   }),
 ]);
@@ -86,7 +88,7 @@ export async function POST(request: Request) {
         categoryId:category.id, catalogTags:[...new Set(input.tags)], shortDescription:category.name,
         description:input.description, images, quoteOnly:true, confirmedPrice:input.confirmed && input.price !== null,
         approvedPrice: input.confirmed && input.price ? input.price / 100 : undefined,
-        basePrice:(input.price ?? 0)/100, costPrice:current?.costPrice ?? 0,
+        basePrice:(input.price ?? 0)/100, currency:input.currency, note:input.note || undefined, costPrice:current?.costPrice ?? 0,
         stockTracking:input.quantity !== null, stockQuantity:input.quantity ?? 0, stockClosed:input.closed,
         isActive:current?.isActive ?? true, isFeatured:input.featured,
         minPreparationHours:current?.minPreparationHours ?? 0,

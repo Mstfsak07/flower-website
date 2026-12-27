@@ -85,7 +85,7 @@ export function StitchHome({ locale, items, delivery, phone, address }: { locale
       imageAlt: {tr:lead.name, en:lead.nameEn || lead.name},
       imageUrl: lead.images[0].imageUrl,
       badge: {tr:"Öne çıkan",en:"Featured"},
-      action: {tr:displayPrice(salePrice(lead) ?? 0,"tr"),en:displayPrice(salePrice(lead) ?? 0,"en")},
+      action: {tr:displayPrice(salePrice(lead) ?? 0,"tr",lead.currency),en:displayPrice(salePrice(lead) ?? 0,"en",lead.currency)},
       url: "/urun/" + lead.slug,
     } : undefined,
   });

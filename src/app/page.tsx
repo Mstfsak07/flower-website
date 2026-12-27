@@ -1,4 +1,5 @@
 import { deliveryNotice } from "@/lib/delivery-notice";
+import { deliveryHeadline } from "@/lib/delivery";
 import { readBusiness } from "@/lib/read-business";
 import { storefront } from "@/lib/live-flowers";
 import type { Metadata } from "next";
@@ -13,6 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [locale, {data}, items] = await Promise.all([getLocale(), readBusiness(), storefront()]);
-  return <StitchHome phone={data.phone} address={data.address} delivery={deliveryNotice(data,locale)} items={items} locale={locale} />;
+  const [locale, {data, delivery}, items] = await Promise.all([getLocale(), readBusiness(), storefront()]);
+  return <StitchHome phone={data.phone} address={data.address} delivery={(delivery && deliveryHeadline(delivery,locale)) || deliveryNotice(data,locale)} items={items} locale={locale} />;
 }

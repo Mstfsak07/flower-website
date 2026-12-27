@@ -8,6 +8,8 @@ import { categories } from "@/lib/data";
 import { available } from "@/lib/flower-stock";
 import { displayPrice, salePrice } from "@/lib/flower-prices";
 import type { Product } from "@/lib/types";
+import { currencies, currencyLabels, parseAmount } from "@/lib/money";
+import { PriceInput } from "./price-input";
 
 const field = "mt-2 block min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 font-normal text-stone-900 focus:outline-green-800";
 const button = "inline-flex min-h-10 items-center justify-center rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-bold hover:bg-stone-100 disabled:opacity-50";
@@ -71,7 +73,7 @@ export function Inventory({items,writable}:{items:Product[];writable:boolean}) {
       <div className="min-w-[145px] flex-1">
         <Link href={"/admin/urunler/"+p.id} className="text-sm font-bold hover:underline">{p.name}</Link>
         <p className="mt-1 text-xs text-stone-500">{p.sku} · {p.shortDescription}</p>
-        <p className="mt-1 text-sm font-semibold">{displayPrice(p.basePrice,"tr")} {salePrice(p) ? "· Onaylı" : p.basePrice ? "· Referans" : ""} <span className={available(p)?"text-green-800":"text-red-800"}> · {!p.isActive?"Arşivde":!available(p)?"Stok kapalı":p.stockTracking?p.stockQuantity+" adet":"Stok teyitsiz"}</span></p>
+        <p className="mt-1 text-sm font-semibold">{displayPrice(p.basePrice,"tr",p.currency)} {salePrice(p) ? "· Onaylı" : p.basePrice ? "· Referans" : ""} <span className={available(p)?"text-green-800":"text-red-800"}> · {!p.isActive?"Arşivde":!available(p)?"Stok kapalı":p.stockTracking?p.stockQuantity+" adet":"Stok teyitsiz"}</span></p>
       </div>
       <div className="flex w-full flex-wrap gap-2 md:w-auto">
         {writable && <Link href={"/admin/urunler/"+p.id} className={button}>Düzenle</Link>}
@@ -129,8 +131,8 @@ export function FlowerEditor({product:p}:{product?:Product}) {
   async function save(e:FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form=new FormData(e.currentTarget);
-    const price=String(form.get("price")||"").trim().replace(",",".");
-    if (price && (!/^\d{1,6}(\.\d{1,2})?$/.test(price) || Number(price)<=0)) {setError("Geçerli bir fiyat girin veya fiyatı boş bırakın.");return;}
+    const price=parseAmount(String(form.get("price") ?? ""));
+    if (price !== null && !(price>0)) {setError("Geçerli bir fiyat girin veya fiyatı boş bırakın.");return;}
     if (!photos.length) {setError("En az bir kapak fotoğrafı ekleyin.");return;}
     const body=new FormData();
     let size=0;
@@ -139,7 +141,7 @@ export function FlowerEditor({product:p}:{product?:Product}) {
     setBusy(true); setError("");
     try {
       const saved = await send({action:"save",id:p?.id,revision:p?.revision,name:form.get("name"),nameEn:form.get("nameEn"),
-        description:form.get("description"),price:price?Math.round(Number(price)*100):null,
+        description:form.get("description"),price, currency:form.get("currency"), note:form.get("note"),
         confirmed:form.has("confirmed"),quantity:form.get("quantity")===""?null:Number(form.get("quantity")),
         featured:form.has("featured"),closed:form.has("closed"),tags:[main,...tags.filter(tag=>tag!==main)],
         photos:photos.map(i=>i.id)},body);
@@ -153,11 +155,12 @@ export function FlowerEditor({product:p}:{product?:Product}) {
       <div className="space-y-5 rounded-3xl bg-white p-5 text-sm font-semibold sm:p-7">
         <label className="block">Ürün adı<input required minLength={2} maxLength={125} name="name" className={field} defaultValue={p?.name} placeholder="Örn. Pembe gül buketi"/></label>
         <label className="block">İngilizce ad (isteğe bağlı)<input name="nameEn" className={field} defaultValue={p?.nameEn} maxLength={125}/></label>
-        <div className="grid grid-cols-2 gap-3">
-          <label>Fiyat (TL)<input onChange={event => { const box = event.currentTarget.form?.elements.namedItem("confirmed"); if (box instanceof HTMLInputElement) box.checked = false; }} name="price" inputMode="decimal" placeholder="Fiyat sor" className={field} defaultValue={p?.basePrice || ""}/></label>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label>Fiyat<PriceInput onChange={event => { const box = event.currentTarget.form?.elements.namedItem("confirmed"); if (box instanceof HTMLInputElement) box.checked = false; }} name="price" className={field} amount={p?.basePrice ? Math.round(p.basePrice*100) : null}/></label>
+          <label>Para birimi<select name="currency" className={field} defaultValue={p?.currency ?? "TRY"} onChange={event => { const box = event.currentTarget.form?.elements.namedItem("confirmed"); if (box instanceof HTMLInputElement) box.checked = false; }}>{currencies.map(c=><option key={c} value={c}>{currencyLabels[c]}</option>)}</select></label>
           <label>Stok adedi<input type="number" min="0" step="1" max="999999" placeholder="Sınırsız" name="quantity" className={field} defaultValue={p?.stockTracking ? p.stockQuantity : ""}/></label>
         </div>
-        <p className="text-xs font-normal leading-5 text-stone-600">Stok adedini boş bırakırsanız adet takibi yapılmaz. Sıfır yazarsanız sipariş kapanır. WhatsApp siparişlerinden sonra adedi buradan güncelleyin.</p>
+        <p className="text-xs font-normal leading-5 text-stone-600">Fiyatı ,00 bırakırsanız ürün “Fiyat Sor” olarak görünür. Stok adedini boş bırakırsanız adet takibi yapılmaz. Sıfır yazarsanız sipariş kapanır. WhatsApp siparişlerinden sonra adedi buradan güncelleyin.</p>
         <div className="grid gap-3 rounded-2xl bg-[#f2f6f0] p-4">
           <label><input type="checkbox" name="closed" defaultChecked={p?.stockClosed}/> Stok kapalı</label>
           <label><input type="checkbox" name="featured" defaultChecked={p?.isFeatured}/> Ana sayfada öne çıkar</label>
@@ -170,6 +173,7 @@ export function FlowerEditor({product:p}:{product?:Product}) {
           </label>)}</div>
         </details>
         <label className="block">Açıklama<textarea name="description" maxLength={1500} className={field} rows={4} defaultValue={p?.description}/></label>
+        <label className="block">Ek bilgi (isteğe bağlı)<textarea name="note" maxLength={500} className={field} rows={2} defaultValue={p?.note} placeholder="Örn. Bu ürün en az 1 gün önceden sipariş edilmelidir."/><span className="mt-1 block text-xs font-normal text-stone-600">Ürün sayfasında açıklamanın altında görünür.</span></label>
       </div>
       <div className="rounded-3xl bg-white p-5 sm:p-7">
         <h2 className="font-noto-serif text-xl font-bold">Fotoğraflar · {photos.length}/6</h2>

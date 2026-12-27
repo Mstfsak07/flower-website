@@ -10,7 +10,7 @@ export default async function AdminSettingsPage() {
   return (
     <AdminShell
       currentPath="/admin/ayarlar"
-      description="Yasal sayfalarda ve teslimat bilgisinde kullanılacak doğrulanmış bilgileri girin."
+      description="Yasal sayfalarda kullanılacak doğrulanmış bilgileri girin. Teslimat ayarları soldaki Teslimat sayfasındadır."
       title="Site Ayarları"
     >
       <div className="grid gap-6 xl:grid-cols-2">

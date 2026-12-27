@@ -31,7 +31,7 @@ export async function GET(request: Request) {
       return false;
     }
 
-    if (product.basePrice <= 0 && (url.searchParams.has("minPrice") || url.searchParams.has("maxPrice"))) return false;
+    if ((product.basePrice <= 0 || (product.currency ?? "TRY") !== "TRY") && (url.searchParams.has("minPrice") || url.searchParams.has("maxPrice"))) return false;
 
     if (sameDay && !(product.badges?.includes("Ayni Gun") ?? false)) {
       return false;

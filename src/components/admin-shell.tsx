@@ -14,6 +14,7 @@ const mainLinks = [
   ["/admin/urunler/yeni", "Ürün Ekle"],
   ["/admin/kuponlar", "Kuponlar"],
   ["/admin/kullanicilar", "Kullanıcılar"],
+  ["/admin/teslimat", "Teslimat"],
   ["/admin/ayarlar", "Ayarlar"],
   ["/admin/sifre", "Şifre Değiştir"],
 ] as const;

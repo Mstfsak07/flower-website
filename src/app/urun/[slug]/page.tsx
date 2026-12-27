@@ -7,6 +7,8 @@ import { salePrice } from "@/lib/flower-prices";
 import { toAbsoluteUrl } from "@/lib/site-url";
 import { available } from "@/lib/flower-stock";
 import { getLocale } from "@/lib/i18n";
+import { deliveryTexts } from "@/lib/delivery";
+import { readBusiness } from "@/lib/read-business";
 export async function generateMetadata({params}: {params: Promise<{slug:string}>}): Promise<Metadata> {
   const {slug} = await params;
   const product = (await storefront()).find(item => item.slug === slug);
@@ -30,6 +32,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const similar = products.filter(item => item.id !== product.id && available(item))
     .sort((a,b) => Number(b.categoryId === product.categoryId) - Number(a.categoryId === product.categoryId)).slice(0,4);
   const price = salePrice(product);
+  const { delivery } = await readBusiness();
   const url = toAbsoluteUrl("/urun/" + slug);
   return <>
     <JsonLd data={{
@@ -37,10 +40,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       name: product.name, sku: product.sku, url,
       image: product.images.map(image => toAbsoluteUrl(image.imageUrl)),
       offers: price && available(product) ? {
-        "@type": "Offer", price, priceCurrency: "TRY", url,
+        "@type": "Offer", price, priceCurrency: product.currency ?? "TRY", url,
         availability: product.availabilityUnknown ? undefined : "https://schema.org/InStock",
       } : undefined,
     }}/>
-    <BotanicalProductDetail product={product} similar={similar} locale={locale} />
+    <BotanicalProductDetail product={product} similar={similar} locale={locale} delivery={delivery && deliveryTexts(delivery, locale)} />
   </>;
 }
