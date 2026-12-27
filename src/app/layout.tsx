@@ -45,7 +45,7 @@ export default async function RootLayout({
         margin: 0,
         backgroundColor: "#fcf9f4",
         color: "#1c1c19",
-        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontFamily: "var(--font-sans)",
         overflowX: "hidden",
         WebkitFontSmoothing: "antialiased",
       }}>

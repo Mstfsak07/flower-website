@@ -26,7 +26,7 @@ export function LayoutChrome({ currentLocale, area = "header", phone, languageLa
 
   if (area === "language") {
     return (
-      <>{order}<div className="fixed right-3 top-24 z-[70] lg:bottom-6 lg:left-6 lg:right-auto lg:top-auto">
+      <>{order}<div className="fixed right-3 top-24 z-[70] max-sm:top-[18px] max-[359px]:origin-right max-[359px]:scale-75 lg:bottom-6 lg:left-6 lg:right-auto lg:top-auto">
         <LanguageSwitcher currentLocale={currentLocale} label={languageLabel ?? "Dil"} />
       </div></>
     );

@@ -181,7 +181,7 @@ export function BouquetAiPlayground({ locale, products }: { locale: Locale; prod
           <Sparkles className="size-3.5" />
           {t.eyebrow}
         </div>
-        <h1 className="mt-5 max-w-xl font-serif text-4xl tracking-tight text-white md:text-6xl">{t.title}</h1>
+        <h2 className="mt-5 max-w-xl font-serif text-4xl tracking-tight text-white md:text-6xl">{t.title}</h2>
         <p className="mt-5 max-w-2xl text-sm leading-7 text-white/68 md:text-base">{t.description}</p>
 
         <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
