@@ -6,6 +6,9 @@ import {
   createValidatedWholesaleInquiry,
   WholesaleInquiryError,
 } from "@/lib/services/wholesale-inquiry-service";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+
+const takeQuoteSlot = createRateLimiter(5, 10 * 60 * 1000);
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -23,6 +26,15 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Form alanlarını kontrol edin.", errors: parsed.error.flatten() },
       { status: 400 },
+    );
+  }
+
+  // Counted after validation so that typos do not use up the visitor's quota.
+  const retryAfter = takeQuoteSlot(clientIp(request));
+  if (retryAfter) {
+    return NextResponse.json(
+      { error: "Çok fazla teklif talebi gönderildi. Lütfen birkaç dakika sonra tekrar deneyin.", code: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } },
     );
   }
 
