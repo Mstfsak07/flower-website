@@ -1,12 +1,18 @@
 import Image from "next/image";
-import { Mail, Phone, UserRound } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ProfileEditor } from "@/components/profile-editor";
 import { readAuthSession, refreshSessionUser } from "@/lib/auth-server";
+import { getLocale } from "@/lib/i18n";
 import { getAccountProfileRepo } from "@/lib/repositories/account-repository";
 
 export const dynamic = "force-dynamic";
+
+const collections = [
+  { href: "/kategori/gul-buketleri", src: "/riva-catalog/hd/vbt1798.png", tr: "Gül buketleri", en: "Rose bouquets", position: "object-center" },
+  { href: "/kategori/orkideler", src: "/riva-catalog/hd/at6343.png", tr: "Orkideler", en: "Orchids", position: "object-top" },
+];
 
 export default async function AccountPage() {
   const session = await readAuthSession();
@@ -16,6 +22,8 @@ export default async function AccountPage() {
     redirect("/giris?redirect=/hesabim");
   }
 
+  const locale = await getLocale();
+  const tr = locale === "tr";
   const displayName =
     currentUser.name.trim() ||
     currentUser.email
@@ -26,128 +34,39 @@ export default async function AccountPage() {
       .join(" ");
 
   const profile = currentUser.id ? await getAccountProfileRepo(currentUser.id) : null;
-  const phone = profile?.phone ?? currentUser.phone ?? "Belirtilmedi";
-  const birthDate = profile?.birthDate ?? currentUser.birthDate ?? "";
   const memberSince = profile?.createdAt
-    ? new Intl.DateTimeFormat("tr-TR", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-      }).format(new Date(profile.createdAt))
-    : "Belirtilmedi";
+    ? new Intl.DateTimeFormat(tr ? "tr-TR" : "en-US", { day: "numeric", month: "long", year: "numeric" }).format(new Date(profile.createdAt))
+    : null;
 
   return (
-    <div className="space-y-16">
-      <header className="mb-16">
-        <h1 className="font-serif text-5xl leading-tight text-[#f2ca50] md:text-6xl">
-          Hello {displayName}
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg font-light leading-relaxed text-[#d0c5af]">
-          Sipariş geçmişini, teslimat adreslerini ve profil bilgilerini sade bir hesap panelinde
-          yönetebilirsin.
+    <div className="space-y-10">
+      <header>
+        <p className="text-xs font-bold uppercase tracking-[.2em] text-[#a52d26]">{tr ? "Hesabım" : "Account"}</p>
+        <h1 className="mt-3 break-words font-noto-serif text-4xl font-bold md:text-5xl">{tr ? "Merhaba" : "Hello"}, {displayName}</h1>
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-[#6e6761]">
+          {tr ? "Profil bilgilerinizi, siparişlerinizi ve teslimat adreslerinizi buradan yönetebilirsiniz." : "Manage your profile, orders and delivery addresses here."}
+          {memberSince ? <> {tr ? "Üyelik tarihi" : "Member since"}: {memberSince}.</> : null}
         </p>
+        {currentUser.role === "ADMIN" ? <Link className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#315944] px-5 text-sm font-bold text-white transition hover:bg-[#254936]" href="/admin">{tr ? "Yönetim paneli" : "Admin panel"}</Link> : null}
       </header>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
-        <section className="space-y-6 lg:col-span-1">
-          <div className="group relative overflow-hidden rounded-lg bg-[#1c1b1b] p-8">
-            <div className="absolute right-[-4rem] top-[-4rem] h-32 w-32 rounded-full bg-[#f2ca50]/5 blur-3xl transition-colors group-hover:bg-[#f2ca50]/10" />
-            <h2 className="font-serif text-xl text-[#d4af37]">Kişisel Bilgiler</h2>
+      <ProfileEditor
+        initialData={{
+          name: displayName,
+          email: currentUser.email,
+          birthDate: profile?.birthDate ?? currentUser.birthDate ?? "",
+          phone: profile?.phone ?? currentUser.phone ?? "",
+        }}
+        locale={locale}
+      />
 
-            <div className="mt-6 grid gap-4">
-              <div className="rounded-lg border border-[#4d4635]/25 bg-[#201f1f] p-4">
-                <div className="flex items-center gap-3">
-                  <UserRound className="h-4.5 w-4.5 text-[#d4af37]" />
-                  <span className="text-xs uppercase tracking-[0.2em] text-[#d0c5af]/75">Ad Soyad</span>
-                </div>
-                <p className="mt-3 break-words text-sm font-medium text-[#e5e2e1]">{displayName}</p>
-              </div>
-
-              <div className="rounded-lg border border-[#4d4635]/25 bg-[#201f1f] p-4">
-                <div className="flex items-center gap-3">
-                  <Mail className="h-4.5 w-4.5 text-[#d4af37]" />
-                  <span className="text-xs uppercase tracking-[0.2em] text-[#d0c5af]/75">E-Posta</span>
-                </div>
-                <p className="mt-3 break-all text-sm font-medium text-[#e5e2e1]">{currentUser.email}</p>
-              </div>
-
-              <div className="rounded-lg border border-[#4d4635]/25 bg-[#201f1f] p-4">
-                <div className="flex items-center gap-3">
-                  <Phone className="h-4.5 w-4.5 text-[#d4af37]" />
-                  <span className="text-xs uppercase tracking-[0.2em] text-[#d0c5af]/75">Telefon</span>
-                </div>
-                <p className="mt-3 text-sm font-medium text-[#e5e2e1]">{phone}</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-lg bg-[#2a2a2a] p-8">
-            <h2 className="font-serif text-xl text-[#d4af37]">Membership</h2>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <span className="border border-[#4d4635]/30 bg-[#0e0e0e] px-4 py-2 text-xs uppercase tracking-[0.18em] text-[#d0c5af]">
-                {currentUser.role === "ADMIN" ? "Admin Member" : "Premium Member"}
-              </span>
-              <span className="border border-[#4d4635]/30 bg-[#0e0e0e] px-4 py-2 text-xs uppercase tracking-[0.18em] text-[#d0c5af]">
-                Member Since: {memberSince}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <section className="lg:col-span-3">
-          <div className="flex h-full flex-col overflow-hidden rounded-lg bg-[#1c1b1b]">
-            <div className="border-b border-[#4d4635]/20 p-8 md:p-12">
-              <h2 className="font-serif text-3xl text-[#f2ca50]">Account Management</h2>
-              <p className="max-w-xl text-sm leading-relaxed text-[#d0c5af]">
-                Profil bilgilerini ve şifreni ayrı bir sayfaya gitmeden burada doğrudan
-                güncelleyebilirsin.
-              </p>
-            </div>
-
-            <div className="p-8 md:p-12">
-              <ProfileEditor
-                initialData={{
-                  name: displayName,
-                  email: currentUser.email,
-                  birthDate,
-                  phone: profile?.phone ?? currentUser.phone ?? "",
-                }}
-              />
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <section className="grid grid-cols-1 gap-8 md:grid-cols-2">
-        <div className="relative h-64 overflow-hidden rounded-lg">
-          <Image
-            fill
-            quality={90}
-            sizes="(max-width: 767px) 100vw, 600px"
-            alt="Pembe gül buketi"
-            className="object-cover"
-            src="/riva-catalog/hd/vbt1798.png"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent opacity-60" />
-          <div className="absolute bottom-6 left-6">
-            <p className="font-serif text-xl italic text-[#f2ca50]">Gül buketleri</p>
-          </div>
-        </div>
-
-        <div className="relative h-64 overflow-hidden rounded-lg">
-          <Image
-            fill
-            quality={90}
-            sizes="(max-width: 767px) 100vw, 600px"
-            alt="Beyaz orkide"
-            className="object-cover object-top"
-            src="/riva-catalog/hd/at6343.png"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent opacity-60" />
-          <div className="absolute bottom-6 left-6">
-            <p className="font-serif text-xl italic text-[#f2ca50]">Orkideler</p>
-          </div>
-        </div>
+      <section aria-label={tr ? "Koleksiyonlar" : "Collections"} className="grid gap-5 sm:grid-cols-2">
+        {collections.map((item) => (
+          <Link className="group relative block aspect-[16/10] overflow-hidden rounded-[28px]" href={item.href} key={item.href}>
+            <Image alt="" className={`object-cover ${item.position} transition duration-500 motion-safe:group-hover:scale-[1.03]`} fill quality={90} sizes="(max-width: 639px) 100vw, 470px" src={item.src} />
+            <span className="absolute bottom-4 left-4 rounded-full bg-[#fffdfa]/95 px-5 py-2.5 font-noto-serif text-base font-bold text-[#7d211d]">{item[locale]}</span>
+          </Link>
+        ))}
       </section>
     </div>
   );

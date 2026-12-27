@@ -11,7 +11,7 @@ import {
 export async function GET() {
   const session = await readAuthSession();
   if (!session?.user?.id) {
-    return NextResponse.json({ message: "Oturum bulunamadi." }, { status: 401 });
+    return NextResponse.json({ message: "Oturum bulunamadı." }, { status: 401 });
   }
 
   const addresses = await getAccountAddressesRepo(session.user.id);
@@ -21,7 +21,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const session = await readAuthSession();
   if (!session?.user?.id) {
-    return NextResponse.json({ message: "Oturum bulunamadi." }, { status: 401 });
+    return NextResponse.json({ message: "Oturum bulunamadı." }, { status: 401 });
   }
 
   const payload = await safeJson<Record<string, unknown>>(request);
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof Error && error.message === "ACCOUNT_DB_UNAVAILABLE") {
       return NextResponse.json(
-        { message: "Adres servisi su anda kullanilamiyor. Lutfen daha sonra tekrar deneyin." },
+        { message: "Adres servisi şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin." },
         { status: 503 },
       );
     }

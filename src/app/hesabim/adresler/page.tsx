@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { readAuthSession } from "@/lib/auth-server";
+import { getLocale } from "@/lib/i18n";
 import { getAccountAddressesRepo } from "@/lib/repositories/account-repository";
 import { AddressManager } from "@/components/address-manager";
 
@@ -15,22 +16,15 @@ export default async function AccountAddressesPage() {
     ? await getAccountAddressesRepo(session.user.id)
     : [];
 
-  return (
-    <div className="space-y-6">
-      <div className="floating-surface rounded-[2.3rem] p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="editorial-label text-[var(--color-accent)]">Address Book</p>
-            <h1 className="mt-4 font-serif text-5xl text-[var(--color-ink)]">Addresses</h1>
-            <p className="mt-4 max-w-3xl text-base leading-7 text-[var(--color-muted)]">
-              Kayıtlı teslimat adreslerinizi bu alanda yönetebilirsiniz. Varsayılan teslimat adresi
-              checkout sırasında otomatik olarak doldurulur.
-            </p>
-          </div>
-        </div>
-      </div>
+  const locale = await getLocale();
+  const tr = locale === "tr";
 
-      <AddressManager initialAddresses={addresses} />
+  return (
+    <div>
+      <p className="text-xs font-bold uppercase tracking-[.2em] text-[#a52d26]">{tr ? "Hesabım" : "Account"}</p>
+      <h1 className="mt-3 font-noto-serif text-4xl font-bold">{tr ? "Adreslerim" : "My addresses"}</h1>
+      <p className="mb-8 mt-4 max-w-2xl text-sm leading-7 text-[#6e6761]">{tr ? "Teslimat adreslerinizi kaydedin ve varsayılan adresinizi seçin." : "Save your delivery addresses and choose a default."}</p>
+      <AddressManager initialAddresses={addresses} locale={locale} />
     </div>
   );
 }

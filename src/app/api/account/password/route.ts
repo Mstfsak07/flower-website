@@ -8,7 +8,7 @@ import { passwordUpdateSchema } from "@/lib/schemas";
 export async function PATCH(request: Request) {
   const session = await readAuthSession();
   if (!session?.user?.id) {
-    return NextResponse.json({ message: "Oturum bulunamadi." }, { status: 401 });
+    return NextResponse.json({ message: "Oturum bulunamadı." }, { status: 401 });
   }
 
   const payload = await safeJson<Record<string, unknown>>(request);
@@ -16,7 +16,7 @@ export async function PATCH(request: Request) {
 
   const parsed = passwordUpdateSchema.safeParse(payload.data);
   if (!parsed.success) {
-    const firstIssue = parsed.error.issues[0]?.message ?? "Gecersiz sifre bilgisi.";
+    const firstIssue = parsed.error.issues[0]?.message ?? "Geçersiz şifre bilgisi.";
     return NextResponse.json({ message: firstIssue, errors: parsed.error.flatten() }, { status: 400 });
   }
 
@@ -30,22 +30,22 @@ export async function PATCH(request: Request) {
   }
 
   if (result === "INVALID_CURRENT_PASSWORD") {
-    return NextResponse.json({ message: "Mevcut sifre hatali." }, { status: 400 });
+    return NextResponse.json({ message: "Mevcut şifre hatalı." }, { status: 400 });
   }
 
   if (result === "PASSWORD_NOT_AVAILABLE") {
     return NextResponse.json(
-      { message: "Bu hesap icin sifre degistirme su anda kullanilamiyor." },
+      { message: "Bu hesap için şifre değiştirme şu anda kullanılamıyor." },
       { status: 400 },
     );
   }
 
   if (result === "ACCOUNT_NOT_FOUND") {
-    return NextResponse.json({ message: "Hesap bulunamadi." }, { status: 404 });
+    return NextResponse.json({ message: "Hesap bulunamadı." }, { status: 404 });
   }
 
   return NextResponse.json(
-    { message: "Sifre servisi su anda kullanilamiyor. Lutfen daha sonra tekrar deneyin." },
+    { message: "Şifre servisi şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin." },
     { status: 503 },
   );
 }

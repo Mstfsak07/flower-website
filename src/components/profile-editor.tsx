@@ -1,16 +1,17 @@
 "use client";
 
-import { startTransition, useState } from "react";
+import { startTransition, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Mail, Phone, UserRound } from "lucide-react";
+
+import type { Locale } from "@/lib/locale";
 
 const PHONE_COUNTRY_CODES = [
-  { code: "+90", label: "Turkiye (+90)" },
+  { code: "+90", label: "Türkiye (+90)" },
   { code: "+1", label: "ABD/Kanada (+1)" },
-  { code: "+44", label: "Birlesik Krallik (+44)" },
+  { code: "+44", label: "Birleşik Krallık (+44)" },
   { code: "+49", label: "Almanya (+49)" },
   { code: "+33", label: "Fransa (+33)" },
-  { code: "+39", label: "Italya (+39)" },
+  { code: "+39", label: "İtalya (+39)" },
   { code: "+31", label: "Hollanda (+31)" },
   { code: "+971", label: "BAE (+971)" },
 ] as const;
@@ -45,7 +46,13 @@ type ProfileData = {
   phone: string;
 };
 
-export function ProfileEditor({ initialData }: { initialData: ProfileData }) {
+const field = "mt-2 min-h-12 w-full rounded-2xl border border-[#d9ccc3] bg-white px-4 py-3 text-base text-[#221a1a] outline-none placeholder:text-[#857b74] focus:border-[#aa2e28]";
+const card = "rounded-[28px] border border-[#e8dfd5] bg-white p-6 md:p-8";
+const label = "block text-sm font-bold text-[#393633]";
+const hint = "mt-2 text-xs leading-6 text-[#6e6761]";
+
+export function ProfileEditor({ initialData, locale }: { initialData: ProfileData; locale: Locale }) {
+  const tr = locale === "tr";
   const router = useRouter();
   const initialPhone = splitPhoneNumber(initialData.phone);
   const [name, setName] = useState(initialData.name);
@@ -62,7 +69,8 @@ export function ProfileEditor({ initialData }: { initialData: ProfileData }) {
   const [profileMessage, setProfileMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [passwordMessage, setPasswordMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  async function handleProfileUpdate() {
+  async function handleProfileUpdate(event: FormEvent) {
+    event.preventDefault();
     setSavingProfile(true);
     setProfileMessage(null);
 
@@ -90,7 +98,7 @@ export function ProfileEditor({ initialData }: { initialData: ProfileData }) {
         throw new Error(body.message ?? "Güncelleme başarısız.");
       }
 
-      setProfileMessage({ type: "success", text: "Bilgileriniz güncellendi." });
+      setProfileMessage({ type: "success", text: tr ? "Bilgileriniz güncellendi." : "Your details were updated." });
       setProfilePassword("");
       startTransition(() => router.refresh());
     } catch (error) {
@@ -103,7 +111,8 @@ export function ProfileEditor({ initialData }: { initialData: ProfileData }) {
     }
   }
 
-  async function handlePasswordUpdate() {
+  async function handlePasswordUpdate(event: FormEvent) {
+    event.preventDefault();
     setSavingPassword(true);
     setPasswordMessage(null);
 
@@ -127,7 +136,7 @@ export function ProfileEditor({ initialData }: { initialData: ProfileData }) {
       setCurrentPassword("");
       setNextPassword("");
       setConfirmPassword("");
-      setPasswordMessage({ type: "success", text: "Şifreniz güncellendi." });
+      setPasswordMessage({ type: "success", text: tr ? "Şifreniz güncellendi." : "Your password was updated." });
     } catch (error) {
       setPasswordMessage({
         type: "error",
@@ -138,211 +147,78 @@ export function ProfileEditor({ initialData }: { initialData: ProfileData }) {
     }
   }
 
+  const emailChanged = email.trim().toLowerCase() !== initialData.email.trim().toLowerCase();
+
   function getMessageClass(type: "success" | "error") {
     if (type === "success") {
-      return "border border-[#735c00]/40 bg-[#241a00] text-[#ffe088]";
+      return "bg-[#e5f0e8] text-[#254936]";
     }
 
-    return "border border-[#93000a]/40 bg-[#35090b] text-[#ffdad6]";
+    return "bg-[#fbe9e7] text-[#8f2721]";
   }
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[1.35fr_0.65fr]" id="profil-bilgileri">
-      <div className="rounded-lg border border-[#4d4635]/20 bg-[#1c1b1b] p-8 md:p-10">
-        <div className="mb-8 flex items-start gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f2ca50]/10 text-[#f2ca50]">
-            <UserRound className="h-6 w-6" />
+    <div className="grid items-start gap-6 xl:grid-cols-[1.35fr_1fr]" id="profil-bilgileri">
+      <form className={card} onSubmit={handleProfileUpdate}>
+        <h2 className="font-noto-serif text-2xl font-bold text-[#7d211d]">{tr ? "Kişisel bilgiler" : "Personal details"}</h2>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className={label} htmlFor="profile-name">{tr ? "Ad Soyad" : "Full name"}</label>
+            <input autoComplete="name" className={field} id="profile-name" maxLength={120} minLength={2} onChange={(event) => setName(event.target.value)} required type="text" value={name} />
           </div>
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-[#d0c5af]/70">Kişisel bilgiler</p>
-            <h2 className="mt-2 font-serif text-3xl text-[#f2ca50]">Hesabım Bilgileri</h2>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-[#d0c5af]">
-              Ad soyad ve telefon bilgisini burada doğrudan güncelleyebilirsin. E-posta değişikliği
-              için güvenlik amacıyla mevcut şifre doğrulaması istenir.
-            </p>
+          <div className="sm:col-span-2">
+            <label className={label} htmlFor="profile-email">{tr ? "E-posta adresi" : "Email address"}</label>
+            <input autoComplete="email" className={field} id="profile-email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
           </div>
-        </div>
-
-        <div className="grid gap-5">
-          <div>
-            <label className="text-sm text-[#d0c5af]" htmlFor="profile-name">
-              Ad Soyad
-            </label>
-            <input
-              id="profile-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mt-2 w-full rounded-lg border border-[#4d4635]/30 bg-[#201f1f] px-4 py-3 text-[#e5e2e1] outline-none transition-colors focus:border-[#d4af37]"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm text-[#d0c5af]" htmlFor="profile-email">
-              E-posta Adresi
-            </label>
-            <div className="mt-2 flex min-w-0 items-center gap-2 rounded-lg border border-[#4d4635]/30 bg-[#201f1f] px-4 py-3 text-[#e5e2e1]">
-              <Mail className="h-4 w-4 text-[#d4af37]" />
-              <input
-                id="profile-email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-[#e5e2e1] outline-none placeholder:text-[#d0c5af]/45"
-                placeholder="ornek@mail.com"
-              />
+          {emailChanged ? (
+            <div className="sm:col-span-2">
+              <label className={label} htmlFor="profile-current-password">{tr ? "Mevcut şifre" : "Current password"}</label>
+              <input aria-describedby="profile-password-hint" autoComplete="current-password" className={field} id="profile-current-password" onChange={(event) => setProfilePassword(event.target.value)} required type="password" value={profilePassword} />
+              <p className={hint} id="profile-password-hint">{tr ? "E-posta adresinizi değiştirmek için mevcut şifrenizi girin." : "Enter your current password to change your email address."}</p>
             </div>
-          </div>
-
-          <div>
-            <label className="text-sm text-[#d0c5af]" htmlFor="profile-phone">
-              Telefon Numarası
-            </label>
-            <div className="mt-2 flex items-center gap-2">
-              <Phone className="h-4 w-4 text-[#d4af37]" />
-              <select
-                aria-label="Telefon ulke kodu"
-                className="rounded-lg border border-[#4d4635]/30 bg-[#171616] px-3 py-3 text-[#e5e2e1] outline-none transition-colors focus:border-[#d4af37]"
-                value={phoneCountryCode}
-                onChange={(event) => setPhoneCountryCode(event.target.value)}
-              >
-                {PHONE_COUNTRY_CODES.map((entry) => (
-                  <option key={entry.code} value={entry.code}>
-                    {entry.code}
-                  </option>
-                ))}
+          ) : null}
+          <div className="sm:col-span-2">
+            <label className={label} htmlFor="profile-phone">{tr ? "Telefon (isteğe bağlı)" : "Phone (optional)"}</label>
+            <div className="flex gap-2">
+              <select aria-label={tr ? "Telefon ülke kodu" : "Phone country code"} className={`${field} !w-24 shrink-0 !px-2`} onChange={(event) => setPhoneCountryCode(event.target.value)} value={phoneCountryCode}>
+                {PHONE_COUNTRY_CODES.map((entry) => <option key={entry.code} title={entry.label} value={entry.code}>{entry.code}</option>)}
               </select>
-              <input
-                id="profile-phone"
-                type="tel"
-                value={phoneLocalNumber}
-                onChange={(e) => setPhoneLocalNumber(e.target.value)}
-                placeholder="5XX XXX XX XX"
-                className="w-full rounded-lg border border-[#4d4635]/30 bg-[#201f1f] px-4 py-3 text-[#e5e2e1] outline-none transition-colors focus:border-[#d4af37]"
-              />
+              <input autoComplete="tel-national" className={`${field} min-w-0`} id="profile-phone" onChange={(event) => setPhoneLocalNumber(event.target.value)} placeholder="5XX XXX XX XX" type="tel" value={phoneLocalNumber} />
             </div>
           </div>
-
-          <div>
-            <label className="text-sm text-[#d0c5af]" htmlFor="profile-birthdate">
-              Doğum Tarihi
-            </label>
-            <input
-              id="profile-birthdate"
-              type="date"
-              value={birthDate}
-              onChange={(event) => setBirthDate(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-[#4d4635]/30 bg-[#201f1f] px-4 py-3 text-[#e5e2e1] outline-none transition-colors focus:border-[#d4af37]"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm text-[#d0c5af]" htmlFor="profile-current-password">
-              Mevcut Şifre
-            </label>
-            <input
-              id="profile-current-password"
-              type="password"
-              value={profilePassword}
-              onChange={(event) => setProfilePassword(event.target.value)}
-              placeholder="Yalnızca e-posta değişikliği için gerekli"
-              className="mt-2 w-full rounded-lg border border-[#4d4635]/30 bg-[#201f1f] px-4 py-3 text-[#e5e2e1] outline-none transition-colors focus:border-[#d4af37] placeholder:text-[#d0c5af]/45"
-            />
-            <p className="mt-2 text-xs leading-6 text-[#d0c5af]/65">
-              Ad soyad ve telefon için zorunlu değil. E-posta adresini değiştirirken güvenlik
-              doğrulaması olarak istenir.
-            </p>
+          <div className="sm:col-span-2">
+            <label className={label} htmlFor="profile-birthdate">{tr ? "Doğum tarihi (isteğe bağlı)" : "Date of birth (optional)"}</label>
+            <input autoComplete="bday" className={field} id="profile-birthdate" onChange={(event) => setBirthDate(event.target.value)} type="date" value={birthDate} />
           </div>
         </div>
-
-        {profileMessage && (
-          <div className={`mt-5 rounded-lg px-4 py-3 text-sm ${getMessageClass(profileMessage.type)}`}>
-            {profileMessage.text}
-          </div>
-        )}
-
-        <button
-          onClick={handleProfileUpdate}
-          disabled={savingProfile}
-          className="mt-8 inline-flex rounded-sm bg-gradient-to-r from-[#f2ca50] to-[#d4af37] px-8 py-3 text-xs font-bold uppercase tracking-[0.2em] text-[#3c2f00] transition-all hover:shadow-[0_0_15px_rgba(242,202,80,0.25)] disabled:opacity-50"
-        >
-          {savingProfile ? "Kaydediliyor..." : "Bilgileri Güncelle"}
+        {profileMessage ? <p className={`mt-5 rounded-2xl px-4 py-3 text-sm ${getMessageClass(profileMessage.type)}`} role={profileMessage.type === "error" ? "alert" : "status"}>{profileMessage.text}</p> : null}
+        <button className="mt-7 min-h-12 rounded-full bg-[#aa2e28] px-7 text-sm font-bold text-white transition hover:bg-[#8d211d] disabled:opacity-60" disabled={savingProfile} type="submit">
+          {savingProfile ? (tr ? "Kaydediliyor…" : "Saving…") : (tr ? "Bilgileri güncelle" : "Save details")}
         </button>
-      </div>
+      </form>
 
-      <div className="rounded-lg border border-[#4d4635]/20 bg-[#1c1b1b] p-8 md:p-10">
-        <div className="mb-8 flex items-start gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f2ca50]/10 text-[#f2ca50]">
-            <KeyRound className="h-6 w-6" />
+      <form className={card} onSubmit={handlePasswordUpdate}>
+        <h2 className="font-noto-serif text-2xl font-bold text-[#7d211d]">{tr ? "Şifre değiştir" : "Change password"}</h2>
+        <div className="mt-6 grid gap-5">
+          <div>
+            <label className={label} htmlFor="current-password">{tr ? "Mevcut şifre" : "Current password"}</label>
+            <input autoComplete="current-password" className={field} id="current-password" minLength={6} onChange={(event) => setCurrentPassword(event.target.value)} required type="password" value={currentPassword} />
           </div>
           <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-[#d0c5af]/70">Security</p>
-            <h2 className="mt-2 font-serif text-3xl text-[#f2ca50]">Change Password</h2>
-            <p className="mt-3 text-sm leading-7 text-[#d0c5af]">
-              Mevcut şifreni doğrulayarak hesap şifreni aynı ekrandan güncelleyebilirsin.
-            </p>
+            <label className={label} htmlFor="next-password">{tr ? "Yeni şifre" : "New password"}</label>
+            <input aria-describedby="next-password-hint" autoComplete="new-password" className={field} id="next-password" minLength={8} onChange={(event) => setNextPassword(event.target.value)} required type="password" value={nextPassword} />
+            <p className={hint} id="next-password-hint">{tr ? "En az 8 karakter, bir harf ve bir rakam içermelidir." : "At least 8 characters with one letter and one digit."}</p>
+          </div>
+          <div>
+            <label className={label} htmlFor="confirm-password">{tr ? "Yeni şifre tekrarı" : "Confirm new password"}</label>
+            <input autoComplete="new-password" className={field} id="confirm-password" minLength={8} onChange={(event) => setConfirmPassword(event.target.value)} required type="password" value={confirmPassword} />
           </div>
         </div>
-
-        <div className="space-y-5">
-          <div>
-            <label className="text-sm text-[#d0c5af]" htmlFor="current-password">
-              Mevcut Şifre
-            </label>
-            <input
-              id="current-password"
-              type="password"
-              value={currentPassword}
-              onChange={(event) => setCurrentPassword(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-[#4d4635]/30 bg-[#201f1f] px-4 py-3 text-[#e5e2e1] outline-none transition-colors focus:border-[#d4af37]"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm text-[#d0c5af]" htmlFor="next-password">
-              Yeni Şifre
-            </label>
-            <input
-              id="next-password"
-              type="password"
-              value={nextPassword}
-              onChange={(event) => setNextPassword(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-[#4d4635]/30 bg-[#201f1f] px-4 py-3 text-[#e5e2e1] outline-none transition-colors focus:border-[#d4af37]"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm text-[#d0c5af]" htmlFor="confirm-password">
-              Yeni Şifre Tekrar
-            </label>
-            <input
-              id="confirm-password"
-              type="password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-[#4d4635]/30 bg-[#201f1f] px-4 py-3 text-[#e5e2e1] outline-none transition-colors focus:border-[#d4af37]"
-            />
-          </div>
-        </div>
-
-        {passwordMessage && (
-          <div className={`mt-5 rounded-lg px-4 py-3 text-sm ${getMessageClass(passwordMessage.type)}`}>
-            {passwordMessage.text}
-          </div>
-        )}
-
-        <button
-          onClick={handlePasswordUpdate}
-          disabled={savingPassword}
-          className="mt-8 inline-flex rounded-sm border border-[#4d4635]/30 bg-[#201f1f] px-8 py-3 text-xs font-bold uppercase tracking-[0.2em] text-[#f2ca50] transition-colors hover:bg-[#2a2a2a] disabled:opacity-50"
-        >
-          {savingPassword ? "Güncelleniyor..." : "Şifreyi Güncelle"}
+        {passwordMessage ? <p className={`mt-5 rounded-2xl px-4 py-3 text-sm ${getMessageClass(passwordMessage.type)}`} role={passwordMessage.type === "error" ? "alert" : "status"}>{passwordMessage.text}</p> : null}
+        <button className="mt-7 min-h-12 rounded-full border border-[#aa2e28] px-7 text-sm font-bold text-[#8f2721] transition hover:bg-[#f6e9e5] disabled:opacity-60" disabled={savingPassword} type="submit">
+          {savingPassword ? (tr ? "Güncelleniyor…" : "Updating…") : (tr ? "Şifreyi güncelle" : "Update password")}
         </button>
-
-        <p className="mt-5 text-xs leading-6 text-[#d0c5af]/65">
-          Yeni şifre en az 8 karakter olmalı; en az bir harf ve bir rakam içermelidir.
-        </p>
-      </div>
+      </form>
     </div>
   );
 }

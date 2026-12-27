@@ -25,12 +25,12 @@ export const authRegisterSchema = z
       .string()
       .min(8)
       .max(128)
-      .regex(/[A-Za-z]/, "Sifre en az bir harf icermeli.")
-      .regex(/[0-9]/, "Sifre en az bir rakam icermeli."),
+      .regex(/[A-Za-z]/, "Şifre en az bir harf içermeli.")
+      .regex(/[0-9]/, "Şifre en az bir rakam içermeli."),
     confirmPassword: z.string().min(8).max(128),
   })
   .refine((input) => input.password === input.confirmPassword, {
-    message: "Sifreler eslesmiyor.",
+    message: "Şifreler eşleşmiyor.",
     path: ["confirmPassword"],
   });
 
@@ -51,12 +51,12 @@ export const passwordUpdateSchema = z
       .string()
       .min(8)
       .max(128)
-      .regex(/[A-Za-z]/, "Sifre en az bir harf icermeli.")
-      .regex(/[0-9]/, "Sifre en az bir rakam icermeli."),
+      .regex(/[A-Za-z]/, "Şifre en az bir harf içermeli.")
+      .regex(/[0-9]/, "Şifre en az bir rakam içermeli."),
     confirmPassword: z.string().min(8).max(128),
   })
   .refine((input) => input.nextPassword === input.confirmPassword, {
-    message: "Sifreler eslesmiyor.",
+    message: "Şifreler eşleşmiyor.",
     path: ["confirmPassword"],
   });
 

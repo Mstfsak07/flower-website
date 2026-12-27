@@ -9,7 +9,7 @@ import type { AuthUser } from "@/lib/types";
 export async function GET() {
   const session = await readAuthSession();
   if (!session?.user?.id) {
-    return NextResponse.json({ message: "Oturum bulunamadi." }, { status: 401 });
+    return NextResponse.json({ message: "Oturum bulunamadı." }, { status: 401 });
   }
 
   const profile = await getAccountProfileRepo(session.user.id);
@@ -23,7 +23,7 @@ export async function GET() {
 export async function PATCH(request: Request) {
   const session = await readAuthSession();
   if (!session?.user?.id) {
-    return NextResponse.json({ message: "Oturum bulunamadi." }, { status: 401 });
+    return NextResponse.json({ message: "Oturum bulunamadı." }, { status: 401 });
   }
 
   const payload = await safeJson<Record<string, unknown>>(request);
@@ -31,7 +31,7 @@ export async function PATCH(request: Request) {
 
   const parsed = profileUpdateSchema.safeParse(payload.data);
   if (!parsed.success) {
-    const firstIssue = parsed.error.issues[0]?.message ?? "Gecersiz profil bilgisi.";
+    const firstIssue = parsed.error.issues[0]?.message ?? "Geçersiz profil bilgisi.";
     return NextResponse.json({ message: firstIssue, errors: parsed.error.flatten() }, { status: 400 });
   }
 
@@ -47,35 +47,35 @@ export async function PATCH(request: Request) {
   if (!updated.ok) {
     if (updated.reason === "PASSWORD_REQUIRED") {
       return NextResponse.json(
-        { message: "E-posta degisikligi icin mevcut sifrenizi girmeniz gerekiyor." },
+        { message: "E-posta değişikliği için mevcut şifrenizi girmeniz gerekiyor." },
         { status: 400 },
       );
     }
 
     if (updated.reason === "INVALID_CURRENT_PASSWORD") {
-      return NextResponse.json({ message: "Mevcut sifre hatali." }, { status: 400 });
+      return NextResponse.json({ message: "Mevcut şifre hatalı." }, { status: 400 });
     }
 
     if (updated.reason === "PASSWORD_NOT_AVAILABLE") {
       return NextResponse.json(
-        { message: "Bu hesap icin e-posta degisikligi su anda kullanilamiyor." },
+        { message: "Bu hesap için e-posta değişikliği şu anda kullanılamıyor." },
         { status: 400 },
       );
     }
 
     if (updated.reason === "EMAIL_IN_USE") {
       return NextResponse.json(
-        { message: "Bu e-posta baska bir hesap tarafindan kullaniliyor." },
+        { message: "Bu e-posta başka bir hesap tarafından kullanılıyor." },
         { status: 400 },
       );
     }
 
     if (updated.reason === "ACCOUNT_NOT_FOUND") {
-      return NextResponse.json({ message: "Hesap bulunamadi." }, { status: 404 });
+      return NextResponse.json({ message: "Hesap bulunamadı." }, { status: 404 });
     }
 
     return NextResponse.json(
-      { message: "Profil servisi su anda kullanilamiyor. Lutfen daha sonra tekrar deneyin." },
+      { message: "Profil servisi şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin." },
       { status: 503 },
     );
   }

@@ -15,14 +15,14 @@ export async function GET(
 ) {
   const session = await readAuthSession();
   if (!session?.user?.id) {
-    return NextResponse.json({ message: "Oturum bulunamadi." }, { status: 401 });
+    return NextResponse.json({ message: "Oturum bulunamadı." }, { status: 401 });
   }
 
   const { id } = await params;
   const address = await getAccountAddressByIdRepo(session.user.id, id);
 
   if (!address) {
-    return NextResponse.json({ message: "Adres bulunamadi." }, { status: 404 });
+    return NextResponse.json({ message: "Adres bulunamadı." }, { status: 404 });
   }
 
   return NextResponse.json({ ok: true, data: address });
@@ -34,7 +34,7 @@ export async function PATCH(
 ) {
   const session = await readAuthSession();
   if (!session?.user?.id) {
-    return NextResponse.json({ message: "Oturum bulunamadi." }, { status: 401 });
+    return NextResponse.json({ message: "Oturum bulunamadı." }, { status: 401 });
   }
 
   const { id } = await params;
@@ -48,7 +48,7 @@ export async function PATCH(
 
   const updated = await updateAccountAddressRepo(session.user.id, id, parsed.data);
   if (!updated) {
-    return NextResponse.json({ message: "Adres bulunamadi." }, { status: 404 });
+    return NextResponse.json({ message: "Adres bulunamadı." }, { status: 404 });
   }
 
   return NextResponse.json({ ok: true, data: updated });
@@ -60,14 +60,14 @@ export async function DELETE(
 ) {
   const session = await readAuthSession();
   if (!session?.user?.id) {
-    return NextResponse.json({ message: "Oturum bulunamadi." }, { status: 401 });
+    return NextResponse.json({ message: "Oturum bulunamadı." }, { status: 401 });
   }
 
   const { id } = await params;
   const deleted = await deleteAccountAddressRepo(session.user.id, id);
 
   if (!deleted) {
-    return NextResponse.json({ message: "Adres bulunamadi." }, { status: 404 });
+    return NextResponse.json({ message: "Adres bulunamadı." }, { status: 404 });
   }
 
   return NextResponse.json({ ok: true });

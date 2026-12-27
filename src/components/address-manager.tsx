@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { MapPin, Plus, Trash2, Star, X } from "lucide-react";
+
+import type { Locale } from "@/lib/locale";
 
 type Address = {
   id: string;
@@ -28,7 +30,8 @@ const EMPTY_FORM = {
   isDefault: false,
 };
 
-export function AddressManager({ initialAddresses }: { initialAddresses: Address[] }) {
+export function AddressManager({ initialAddresses, locale }: { initialAddresses: Address[]; locale: Locale }) {
+  const tr = locale === "tr";
   const [addresses, setAddresses] = useState<Address[]>(initialAddresses);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -40,7 +43,8 @@ export function AddressManager({ initialAddresses }: { initialAddresses: Address
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
-  async function handleCreate() {
+  async function handleCreate(event: FormEvent) {
+    event.preventDefault();
     setSaving(true);
     setError(null);
 
@@ -127,239 +131,79 @@ export function AddressManager({ initialAddresses }: { initialAddresses: Address
     }
   }
 
+  const fields: { key: "title" | "fullName" | "phone" | "city" | "district" | "neighborhood" | "addressLine" | "postalCode"; label: string; min?: number; max: number; type?: string; hint?: string; auto?: string; wide?: boolean }[] = [
+    { key: "title", label: tr ? "Adres başlığı" : "Address name", min: 1, max: 64, hint: tr ? "Ev, iş" : "Home, work" },
+    { key: "fullName", label: tr ? "Ad Soyad" : "Full name", min: 2, max: 128, auto: "name" },
+    { key: "phone", label: tr ? "Telefon" : "Phone", min: 10, max: 20, type: "tel", hint: "05XX XXX XX XX", auto: "tel" },
+    { key: "city", label: tr ? "İl" : "City", min: 2, max: 64 },
+    { key: "district", label: tr ? "İlçe" : "District", min: 2, max: 64 },
+    { key: "neighborhood", label: tr ? "Mahalle" : "Neighbourhood", min: 2, max: 128 },
+    { key: "addressLine", label: tr ? "Açık adres" : "Street address", min: 5, max: 512, hint: tr ? "Sokak, bina no, daire no" : "Street, building, flat", auto: "street-address", wide: true },
+    { key: "postalCode", label: tr ? "Posta kodu (isteğe bağlı)" : "Postal code (optional)", max: 10, auto: "postal-code" },
+  ];
+  const iconButton = "grid size-11 place-items-center rounded-full border border-[#e8dfd5] text-[#6e6761] transition hover:bg-[#f6e9e5] hover:text-[#8f2721] disabled:opacity-60";
+
   return (
-    <>
-      {error && (
-        <div className="rounded-[1.6rem] border border-[#f2c8c7] bg-[#fff3f2] px-5 py-4 text-sm text-[#9f4451]">
-          {error}
-        </div>
-      )}
+    <div className="space-y-5">
+      {error ? <p className="rounded-2xl bg-[#fbe9e7] px-5 py-4 text-sm text-[#8f2721]" role="alert">{error}</p> : null}
 
-      {showForm && (
-        <div className="floating-surface rounded-[2.3rem] p-8">
-          <div className="mb-6 flex items-start justify-between gap-4">
-            <div>
-              <p className="editorial-label text-[var(--color-accent)]">New Delivery Point</p>
-              <h2 className="mt-3 font-serif text-3xl text-[var(--color-ink)]">Add Address</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-muted)]">
-                Checkout sırasında otomatik dolacak teslimat bilgilerini burada oluşturabilirsin.
-              </p>
-            </div>
-            <button
-              onClick={() => {
-                setShowForm(false);
-                setForm(EMPTY_FORM);
-              }}
-              className="rounded-full border border-[var(--color-line)] bg-white/70 p-2 text-[var(--color-muted)] hover:bg-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
+      {showForm ? (
+        <form className="rounded-[28px] border border-[#e8dfd5] bg-white p-6 md:p-8" onSubmit={handleCreate}>
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="font-noto-serif text-2xl font-bold text-[#7d211d]">{tr ? "Yeni adres" : "New address"}</h2>
+            <button aria-label={tr ? "Formu kapat" : "Close form"} className={iconButton} onClick={() => { setShowForm(false); setForm(EMPTY_FORM); }} type="button"><X aria-hidden className="size-5" /></button>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm text-[var(--color-muted)]" htmlFor="addr-title">
-                Adres Başlığı
-              </label>
-              <input
-                id="addr-title"
-                type="text"
-                placeholder="Ev, İş, vb."
-                value={form.title}
-                onChange={(e) => updateField("title", e.target.value)}
-                className="mt-1 w-full rounded-[1.15rem] border border-[var(--color-line)] bg-[rgba(255,255,255,0.82)] px-4 py-3 text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
-              />
-            </div>
-            <div>
-              <label className="text-sm text-[var(--color-muted)]" htmlFor="addr-fullname">
-                Ad Soyad
-              </label>
-              <input
-                id="addr-fullname"
-                type="text"
-                value={form.fullName}
-                onChange={(e) => updateField("fullName", e.target.value)}
-                className="mt-1 w-full rounded-[1.15rem] border border-[var(--color-line)] bg-[rgba(255,255,255,0.82)] px-4 py-3 text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
-              />
-            </div>
-            <div>
-              <label className="text-sm text-[var(--color-muted)]" htmlFor="addr-phone">
-                Telefon
-              </label>
-              <input
-                id="addr-phone"
-                type="tel"
-                placeholder="05XX XXX XX XX"
-                value={form.phone}
-                onChange={(e) => updateField("phone", e.target.value)}
-                className="mt-1 w-full rounded-[1.15rem] border border-[var(--color-line)] bg-[rgba(255,255,255,0.82)] px-4 py-3 text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
-              />
-            </div>
-            <div>
-              <label className="text-sm text-[var(--color-muted)]" htmlFor="addr-city">
-                İl
-              </label>
-              <input
-                id="addr-city"
-                type="text"
-                value={form.city}
-                onChange={(e) => updateField("city", e.target.value)}
-                className="mt-1 w-full rounded-[1.15rem] border border-[var(--color-line)] bg-[rgba(255,255,255,0.82)] px-4 py-3 text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
-              />
-            </div>
-            <div>
-              <label className="text-sm text-[var(--color-muted)]" htmlFor="addr-district">
-                İlçe
-              </label>
-              <input
-                id="addr-district"
-                type="text"
-                value={form.district}
-                onChange={(e) => updateField("district", e.target.value)}
-                className="mt-1 w-full rounded-[1.15rem] border border-[var(--color-line)] bg-[rgba(255,255,255,0.82)] px-4 py-3 text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
-              />
-            </div>
-            <div>
-              <label className="text-sm text-[var(--color-muted)]" htmlFor="addr-neighborhood">
-                Mahalle
-              </label>
-              <input
-                id="addr-neighborhood"
-                type="text"
-                value={form.neighborhood}
-                onChange={(e) => updateField("neighborhood", e.target.value)}
-                className="mt-1 w-full rounded-[1.15rem] border border-[var(--color-line)] bg-[rgba(255,255,255,0.82)] px-4 py-3 text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="text-sm text-[var(--color-muted)]" htmlFor="addr-line">
-                Adres Satırı
-              </label>
-              <input
-                id="addr-line"
-                type="text"
-                placeholder="Sokak, bina no, daire no"
-                value={form.addressLine}
-                onChange={(e) => updateField("addressLine", e.target.value)}
-                className="mt-1 w-full rounded-[1.15rem] border border-[var(--color-line)] bg-[rgba(255,255,255,0.82)] px-4 py-3 text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
-              />
-            </div>
-            <div>
-              <label className="text-sm text-[var(--color-muted)]" htmlFor="addr-postal">
-                Posta Kodu
-              </label>
-              <input
-                id="addr-postal"
-                type="text"
-                value={form.postalCode}
-                onChange={(e) => updateField("postalCode", e.target.value)}
-                className="mt-1 w-full rounded-[1.15rem] border border-[var(--color-line)] bg-[rgba(255,255,255,0.82)] px-4 py-3 text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]"
-              />
-            </div>
-            <div className="flex items-end">
-              <label className="flex cursor-pointer items-center gap-2 rounded-[1.15rem] border border-[var(--color-line)] bg-white/60 px-4 py-3 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.isDefault}
-                  onChange={(e) => updateField("isDefault", e.target.checked)}
-                  className="rounded border-gray-300 text-[var(--color-ink)] focus:ring-[var(--color-ink)]"
-                />
-                <span className="text-[var(--color-ink)]">Varsayılan adres olarak ayarla</span>
-              </label>
-            </div>
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+            {fields.map((item) => (
+              <div className={item.wide ? "sm:col-span-2" : undefined} key={item.key}>
+                <label className="block text-sm font-bold text-[#393633]" htmlFor={"addr-" + item.key}>{item.label}</label>
+                <input autoComplete={item.auto} className="mt-2 min-h-12 w-full rounded-2xl border border-[#d9ccc3] bg-white px-4 py-3 text-base text-[#221a1a] outline-none placeholder:text-[#857b74] focus:border-[#aa2e28]" id={"addr-" + item.key} maxLength={item.max} minLength={item.min} onChange={(event) => updateField(item.key, event.target.value)} placeholder={item.hint} required={Boolean(item.min)} type={item.type ?? "text"} value={form[item.key]} />
+              </div>
+            ))}
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 self-end text-sm font-bold text-[#393633]">
+              <input checked={form.isDefault} className="size-5 accent-[#aa2e28]" onChange={(event) => updateField("isDefault", event.target.checked)} type="checkbox" />
+              {tr ? "Varsayılan adresim olsun" : "Set as default address"}
+            </label>
           </div>
-
-          <button
-            onClick={handleCreate}
-            disabled={saving}
-            className="mt-6 w-full rounded-full bg-[linear-gradient(135deg,var(--color-ink),#5c4047)] px-5 py-3.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-          >
-            {saving ? "Kaydediliyor..." : "Adresi Kaydet"}
+          <button className="mt-7 min-h-12 rounded-full bg-[#aa2e28] px-7 text-sm font-bold text-white transition hover:bg-[#8d211d] disabled:opacity-60" disabled={saving} type="submit">
+            {saving ? (tr ? "Kaydediliyor…" : "Saving…") : (tr ? "Adresi kaydet" : "Save address")}
           </button>
-        </div>
-      )}
-
-      {!showForm && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex w-fit items-center gap-2 rounded-full bg-[linear-gradient(135deg,var(--color-ink),#5c4047)] px-5 py-3.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
-        >
-          <Plus className="h-4 w-4" />
-          Add New Address
+        </form>
+      ) : (
+        <button className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#aa2e28] px-6 text-sm font-bold text-white transition hover:bg-[#8d211d]" onClick={() => setShowForm(true)} type="button">
+          <Plus aria-hidden className="size-4" />{tr ? "Yeni adres ekle" : "Add new address"}
         </button>
       )}
 
-      {addresses.length > 0 ? (
-        <div className="space-y-4">
-          {addresses.map((address) => (
-            <div key={address.id} className="floating-surface rounded-[2.1rem] p-6">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
-                    <MapPin className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-serif text-xl text-[var(--color-ink)]">
-                        {address.title}
-                      </h3>
-                      {address.isDefault && (
-                          <span className="rounded-full bg-[var(--color-accent)]/10 px-2.5 py-0.5 text-xs font-semibold text-[var(--color-accent)]">
-                          Default
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm text-[var(--color-muted)]">{address.fullName}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {!address.isDefault && (
-                    <button
-                      onClick={() => handleSetDefault(address.id)}
-                      title="Varsayılan yap"
-                      className="rounded-full border border-[var(--color-line)] bg-white/70 p-2 text-[var(--color-muted)] transition-colors hover:bg-[var(--color-accent)]/10 hover:text-[var(--color-accent)]"
-                    >
-                      <Star className="h-4 w-4" />
-                    </button>
-                  )}
-                  <button
-                    onClick={() => handleDelete(address.id)}
-                    disabled={deletingId === address.id}
-                    title="Sil"
-                    className="rounded-full border border-[var(--color-line)] bg-white/70 p-2 text-[var(--color-muted)] transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+      {addresses.map((address) => (
+        <article className="rounded-[28px] border border-[#e8dfd5] bg-white p-6" key={address.id}>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="break-words font-noto-serif text-xl font-bold">{address.title}</h2>
+                {address.isDefault ? <span className="rounded-full bg-[#e5f0e8] px-3 py-1 text-xs font-bold text-[#315944]">{tr ? "Varsayılan" : "Default"}</span> : null}
               </div>
-
-              <div className="mt-4 rounded-[1.4rem] bg-[var(--color-card)]/80 p-4 text-sm text-[var(--color-ink)]">
-                <p>{address.addressLine}</p>
-                <p className="mt-1 text-[var(--color-muted)]">
-                  {address.neighborhood}, {address.district} / {address.city}
-                  {address.postalCode ? ` - ${address.postalCode}` : ""}
-                </p>
-                <p className="mt-1 text-[var(--color-muted)]">{address.phone}</p>
-              </div>
+              <p className="mt-3 break-words text-sm leading-7 text-[#59413e]">
+                {address.fullName} · {address.phone}<br />
+                {address.addressLine}<br />
+                {address.neighborhood}, {address.district} / {address.city}{address.postalCode ? " · " + address.postalCode : ""}
+              </p>
             </div>
-          ))}
-        </div>
-      ) : (
-        !showForm && (
-          <div className="floating-surface flex flex-col items-center justify-center rounded-[2.2rem] py-16 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-accent)]/10 text-[var(--color-accent)]">
-              <MapPin className="h-8 w-8" />
+            <div className="flex shrink-0 gap-2">
+              {address.isDefault ? null : <button aria-label={(tr ? "Varsayılan yap: " : "Make default: ") + address.title} className={iconButton} onClick={() => handleSetDefault(address.id)} type="button"><Star aria-hidden className="size-4" /></button>}
+              <button aria-label={(tr ? "Adresi sil: " : "Delete address: ") + address.title} className={iconButton} disabled={deletingId === address.id} onClick={() => handleDelete(address.id)} type="button"><Trash2 aria-hidden className="size-4" /></button>
             </div>
-            <h2 className="mt-6 font-serif text-2xl text-[var(--color-ink)]">
-              No Saved Addresses
-            </h2>
-            <p className="mt-2 text-[var(--color-muted)]">
-              Teslimat adreslerinizi buradan ekleyebilirsiniz.
-            </p>
           </div>
-        )
-      )}
-    </>
+        </article>
+      ))}
+
+      {!addresses.length && !showForm ? (
+        <div className="rounded-[28px] border border-dashed border-[#d9ccc3] px-6 py-14 text-center">
+          <MapPin aria-hidden className="mx-auto size-8 text-[#a52d26]" />
+          <h2 className="mt-4 font-noto-serif text-2xl font-bold">{tr ? "Kayıtlı adresiniz yok" : "No saved addresses"}</h2>
+          <p className="mt-2 text-sm text-[#6e6761]">{tr ? "Teslimat adreslerinizi buraya ekleyebilirsiniz." : "Add your delivery addresses here."}</p>
+        </div>
+      ) : null}
+    </div>
   );
 }

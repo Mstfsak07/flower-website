@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const body = await readJson<{ data?: AuthResponse; message?: string }>(response);
 
     if (!response.ok || !body.data) {
-      throw new Error(body.message ?? "Giris basarisiz.");
+      throw new Error(body.message ?? "Giriş başarısız.");
     }
 
     const authData = body.data;
@@ -127,7 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const body = await readJson<{ data?: AuthResponse; message?: string }>(response);
 
     if (!response.ok || !body.data) {
-      throw new Error(body.message ?? "Kayit basarisiz.");
+      throw new Error(body.message ?? "Kayıt başarısız.");
     }
 
     const authData = body.data;

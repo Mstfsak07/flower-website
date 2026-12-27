@@ -551,7 +551,7 @@ export async function registerCustomerAccount(input: {
       });
 
       if (existing) {
-        return { ok: false as const, message: "Bu e-posta ile kayitli bir hesap zaten var." };
+        return { ok: false as const, message: "Bu e-posta ile kayıtlı bir hesap zaten var." };
       }
 
       const user = await prisma.user.create({
@@ -589,7 +589,7 @@ export async function registerCustomerAccount(input: {
   const accounts = await readStoredAccounts();
 
   if (accounts.some((account) => normalizeEmail(account.email) === email)) {
-    return { ok: false as const, message: "Bu e-posta ile kayitli bir hesap zaten var." };
+    return { ok: false as const, message: "Bu e-posta ile kayıtlı bir hesap zaten var." };
   }
 
   const account: StoredAccount = {
