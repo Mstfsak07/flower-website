@@ -21,7 +21,7 @@ test("all catalog detail pages use the original images, codes and enquiry links"
     expect(message).toContain(sku);
     expect(message).toContain(item!.name);
     if (!item?.confirmedPrice) {
-      expect(message).not.toMatch(/₺|TRY/);
+      expect(message).not.toMatch(/₺|\bTRY\b|\d\s*TL\b/);
       expect(html).toContain("Fiyat Sor");
       expect(html).not.toContain('"offers":');
     }

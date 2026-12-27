@@ -11,17 +11,17 @@ test("catalog search, filter and enquiry without cart",async ({page})=>{
   const link = new URL((await ask.getAttribute("href"))!);
   expect(link.pathname).toBe("/905316442880");
   expect(link.searchParams.get("text")).toContain("RV-VBT1445");
-  expect(link.searchParams.get("text")).not.toMatch(/₺|TRY/);
+  expect(link.searchParams.get("text")).not.toMatch(/₺|\bTRY\b|\d\s*TL\b/);
   await search.clear();
   await page.locator("#shop-filters button").nth(1).click();
   await expect(cards.first()).toBeVisible();
   expect(await cards.count()).toBeLessThan(55);
 });
 
-test("storefront fits supported widths",async({page})=>{
-  test.setTimeout(120000);
-  for(const path of ["/","/magaza","/toptan","/giris","/kayit-ol","/siparis-takip","/sss"]){
-    await page.goto(path);
+for(const path of ["/","/magaza","/toptan","/giris","/kayit-ol","/siparis-takip","/sss"]){
+  test("responsive widths on "+path,async({page})=>{
+    await page.goto(path,{waitUntil:"domcontentloaded"});
+    await expect(page.locator("main h1").first()).toBeVisible();
     for (const width of [320,360,390,430,768,1024,1366,1920]){
       await page.setViewportSize({width,height:850});
       const overflow = await page.evaluate(async()=>{
@@ -30,5 +30,5 @@ test("storefront fits supported widths",async({page})=>{
       });
       expect.soft(overflow,path+" at "+width).toBeLessThanOrEqual(1);
     }
-  }
-});
+  });
+}
