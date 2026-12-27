@@ -13,7 +13,6 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const locale = await getLocale();
-  const {data} = await readBusiness();
-  return <StitchHome phone={data.phone} address={data.address} delivery={deliveryNotice(data,locale)} items={await storefront()} locale={locale} />;
+  const [locale, {data}, items] = await Promise.all([getLocale(), readBusiness(), storefront()]);
+  return <StitchHome phone={data.phone} address={data.address} delivery={deliveryNotice(data,locale)} items={items} locale={locale} />;
 }

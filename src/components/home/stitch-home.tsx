@@ -1,5 +1,3 @@
-"use client";
-
 import { localizedLegalLinks, whatsappBase } from "@/lib/site-config";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,13 +17,15 @@ import {
   Truck,
 } from "lucide-react";
 
-import { useAuth } from "@/components/providers/auth-provider";
+import { HomeAccountLink } from "./home-account-link";
 import type { Product } from "@/lib/types";
 import { available } from "@/lib/flower-stock";
 import { displayPrice, salePrice } from "@/lib/flower-prices";
 import { getProductsByCategory, getCategoriesByGroup, getLocalizedCategory } from "@/lib/data";
-import { BotanicalProductCard, FlowerImage } from "@/components/botanical/catalog";
-import { HomeHeroSlider, homeHeroSlides, type HomeHeroSlide } from "@/components/home/hero-slider";
+import { BotanicalProductCard } from "@/components/botanical/product-card";
+import { FlowerImage } from "@/components/botanical/flower-image";
+import { HomeHeroSlider } from "./hero-slider";
+import { homeHeroSlides, type HomeHeroSlide } from "./hero-slides";
 import { notoSerif as serif, plusJakartaSans as sans } from "@/lib/fonts";
 import type { Locale } from "@/lib/locale";
 
@@ -33,7 +33,6 @@ import type { Locale } from "@/lib/locale";
 
 
 function HomeHeader({ locale, delivery }: { locale: Locale; delivery:string }) {
-  const { user } = useAuth();
   const tr = locale === "tr";
   return (
     <>
@@ -56,7 +55,7 @@ function HomeHeader({ locale, delivery }: { locale: Locale; delivery:string }) {
           <div className="flex items-center gap-1.5">
             <Link aria-label="Ara" className="grid size-10 place-items-center rounded-full text-[#59413e] transition hover:bg-[#f5efeb] hover:text-[#881414]" href="/arama"><Search className="size-[18px]" /></Link>
             <Link className="hidden rounded-full bg-[#315944] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#254936] md:inline-flex xl:hidden" href="/toptan">{tr ? "Toptan Çiçek" : "Wholesale"}</Link>
-            <Link className="hidden rounded-full border border-[#d9c7bd] bg-white px-4 py-2.5 text-xs font-extrabold text-[#7d211d] md:inline-flex" href={user ? "/hesabim" : "/giris"}>{user ? (tr ? "Hesabım" : "Account") : (tr ? "Giriş / Kayıt" : "Sign in / Register")}</Link>
+            <HomeAccountLink locale={locale} />
           </div>
         </div>
       </header>

@@ -1,8 +1,26 @@
 @import "tailwindcss";
+@font-face {
+  font-family: "Riva Serif Turkish";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/noto-serif-tr-normal.woff2") format("woff2");
+  unicode-range: U+011E-011F, U+0130-0131, U+015E-015F, U+20BA;
+}
+
+@font-face {
+  font-family: "Riva Serif Turkish";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/noto-serif-tr-italic.woff2") format("woff2");
+  unicode-range: U+011E-011F, U+0130-0131, U+015E-015F, U+20BA;
+}
+
 
 /* ── Stitch "Vivid Botanic" Design System ── */
 :root {
-  --font-display: "Noto Serif Variable", Georgia, serif;
+  --font-display: "Riva Serif Turkish", "Noto Serif Variable", Georgia, serif;
   --font-sans: "Plus Jakarta Sans Variable", Arial, sans-serif;
   --primary: #aa2e28;
   --primary-container: #cc473e;
@@ -76,7 +94,7 @@
   }
 }
 
-.font-noto-serif { font-family: "Noto Serif Variable", Georgia, serif; }
+.font-noto-serif { font-family: "Riva Serif Turkish", "Noto Serif Variable", Georgia, serif; }
 .font-manrope { font-family: "Manrope Variable", Arial, sans-serif; }
 .font-plus-jakarta { font-family: var(--font-sans); }
 
@@ -306,4 +324,26 @@ main :where(h1,h2,h3,p,dd) { overflow-wrap: anywhere; }
   box-shadow: 0 28px 50px -20px rgba(10, 0, 30, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+/* Keep slide transitions on the compositor and vertical page scrolling native. */
+.home-hero-slide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.008);
+  touch-action: pan-y pinch-zoom;
+  transition: opacity .6s cubic-bezier(.22, 1, .36, 1),
+    transform .6s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .6s;
+}
+.home-hero-slide[data-current="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  z-index: 1;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-slide { transition: none; }
 }

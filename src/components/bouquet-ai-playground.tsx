@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowRight, LoaderCircle, Sparkles, WandSparkles } from "lucide-react";
 
-import { BotanicalProductCard as ProductCard } from "@/components/botanical/catalog";
+import { BotanicalProductCard as ProductCard } from "@/components/botanical/product-card";
 import { getLocalizedProduct } from "@/lib/data";
 import type { Locale } from "@/lib/locale";
 import type { Product } from "@/lib/types";

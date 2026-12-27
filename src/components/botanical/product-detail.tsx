@@ -6,7 +6,8 @@ import Link from "next/link";
 import { getLocalizedProduct } from "@/lib/data";
 import type { Locale } from "@/lib/locale";
 import type { Product } from "@/lib/types";
-import { AskPrice, BotanicalProductCard, FlowerImage } from "./catalog";
+import { AskPrice, BotanicalProductCard } from "./product-card";
+import { FlowerImage } from "./flower-image";
 
 export function BotanicalProductDetail({ product: original, similar, locale }: { product: Product; similar: Product[]; locale: Locale }) {
   const product = getLocalizedProduct(original, locale);

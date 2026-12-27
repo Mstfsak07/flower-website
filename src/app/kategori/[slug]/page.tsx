@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-import { BotanicalProductCard } from "@/components/botanical/catalog";
+import { BotanicalProductCard } from "@/components/botanical/product-card";
 import {
   getCategoriesByGroup,
   getCategoryBySlug,

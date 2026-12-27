@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -14,15 +14,12 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import { motion, type PanInfo } from "framer-motion";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 
 import { notoSerif as serif } from "@/lib/fonts";
 import type { Locale } from "@/lib/locale";
-import { displayPrice } from "@/lib/flower-prices";
-import type { HeroSlide } from "@/lib/types";
+import type { HomeHeroSlide, HeroCta } from "./hero-slides";
 
-import { whatsappBase } from "@/lib/site-config";
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
 function subscribeToReducedMotion(onStoreChange: () => void) {
@@ -39,207 +36,18 @@ function getReducedMotionServerSnapshot() {
   return false;
 }
 
-type LocalizedText = Record<Locale, string>;
-
-type HeroCta = {
-  href: string;
-  label: LocalizedText;
-  external?: boolean;
-  tone?: "brand" | "neutral" | "whatsapp";
-};
-
-export type HomeHeroSlide = Pick<
-  HeroSlide,
-  "id" | "imageUrl" | "isActive" | "sortOrder"
-> & {
-  title: LocalizedText;
-  titleEmphasis: LocalizedText;
-  description: LocalizedText;
-  eyebrow: LocalizedText;
-  imageAlt: LocalizedText;
-  primaryCta: HeroCta;
-  secondaryCta?: HeroCta;
-  features: [LocalizedText, LocalizedText, LocalizedText];
-  visualLabel: LocalizedText;
-  featuredProduct?: {
-    badge: LocalizedText;
-    imageAlt: LocalizedText;
-    imageUrl: string;
-    name: LocalizedText;
-    action: LocalizedText;
-    url: string;
-  };
-};
-
-export const homeHeroSlides = [
-  {
-    id: "home-hero-retail",
-    title: {
-      tr: "Sevginizi taze çiçeklerle anlatın.",
-      en: "Say it with fresh flowers.",
-    },
-    titleEmphasis: { tr: "taze çiçeklerle", en: "fresh flowers" },
-    description: {
-      tr: "Kepez atölyemizde taze kesim çiçeklerle siparişinize özel hazırlanır.",
-      en: "Each order is arranged with fresh-cut flowers in our Kepez atelier.",
-    },
-    eyebrow: { tr: "Kepez Floral Atelier", en: "Kepez Floral Atelier" },
-    imageUrl: "/stitch-pages/store-07.jpg",
-    imageAlt: {
-      tr: "Riva Çiçekçilik imza gül buketi",
-      en: "Riva Flower Atelier signature rose bouquet",
-    },
-    primaryCta: {
-      href: `${whatsappBase}?text=Merhaba%20Riva%20Çiçekçilik,%20sipariş%20vermek%20istiyorum.`,
-      label: { tr: "WhatsApp ile Hızlı Sipariş", en: "Quick Order on WhatsApp" },
-      external: true,
-      tone: "whatsapp",
-    },
-    secondaryCta: {
-      href: "#koleksiyon",
-      label: { tr: "Çiçekleri Keşfet", en: "Explore Flowers" },
-      tone: "neutral",
-    },
-    features: [
-      { tr: "Taze Kesim", en: "Fresh Cut" },
-      { tr: "Yerel Atölye", en: "Local Studio" },
-      { tr: "Zarif Not", en: "Gift Note" },
-    ],
-    visualLabel: { tr: "Günün Buketi", en: "Bouquet of the Day" },
-    featuredProduct: {
-      badge: { tr: "Gül Buketi", en: "Roses" },
-      imageAlt: {
-        tr: "9 Kırmızı Gül Buketi",
-        en: "Nine Red Roses",
-      },
-      imageUrl: "/riva-catalog/hd/at6295.png",
-      name: { tr: "9 Kırmızı Gül", en: "Nine Red Roses" },
-      action: {
-        tr: displayPrice(0, "tr"),
-        en: displayPrice(0, "en"),
-      },
-      url: "/urun/9-kirmizi-gul-buketi",
-    },
-    isActive: true,
-    sortOrder: 1,
-  },
-  {
-    id: "home-hero-wholesale",
-    title: {
-      tr: "Toptan çiçek ihtiyaçlarınıza özel çözümler.",
-      en: "Tailored solutions for wholesale flower needs.",
-    },
-    titleEmphasis: { tr: "toptan çiçek", en: "wholesale flower" },
-    description: {
-      tr: "İşletmeler, düzenli alımlar ve yüksek adetli talepler için ihtiyaca göre ürün ve teslimat planı oluşturuyoruz.",
-      en: "We create tailored product and delivery plans for businesses, recurring orders and higher-volume requests.",
-    },
-    eyebrow: { tr: "Toptan Çiçek", en: "Wholesale Flowers" },
-    imageUrl: "/stitch-pages/corporate-07.jpg",
-    imageAlt: {
-      tr: "Kurumsal mekan için büyük çiçek aranjmanı",
-      en: "Large floral arrangement for a corporate venue",
-    },
-    primaryCta: {
-      href: "/toptan",
-      label: { tr: "Toptan Talep Oluştur", en: "Request Wholesale Details" },
-      tone: "brand",
-    },
-    secondaryCta: {
-      href: "/iletisim",
-      label: { tr: "Bize Ulaşın", en: "Contact Us" },
-      tone: "neutral",
-    },
-    features: [
-      { tr: "Adet Planı", en: "Quantity Plan" },
-      { tr: "Teslimat Akışı", en: "Delivery Flow" },
-      { tr: "İhtiyaca Özel", en: "Tailored" },
-    ],
-    visualLabel: { tr: "Kurumsal ve düzenli alımlar", en: "Corporate and recurring orders" },
-    isActive: true,
-    sortOrder: 2,
-  },
-  {
-    id: "home-hero-campaigns",
-    title: {
-      tr: "Dönemsel seçkileri keşfedin.",
-      en: "Discover seasonal edits.",
-    },
-    titleEmphasis: { tr: "seçkileri", en: "seasonal edits" },
-    description: {
-      tr: "Yeni ürünleri ve dönemsel vitrin içeriklerini mağazamızdan inceleyin.",
-      en: "Browse new products and seasonal storefront content in our shop.",
-    },
-    eyebrow: { tr: "Kampanyalar", en: "Campaigns" },
-    imageUrl: "/stitch-pages/store-05.jpg",
-    imageAlt: {
-      tr: "Kadife kutuda kırmızı gül aranjmanı",
-      en: "Red rose arrangement in a velvet box",
-    },
-    primaryCta: {
-      href: "/magaza",
-      label: { tr: "Mağazayı Keşfet", en: "Explore the Shop" },
-      tone: "brand",
-    },
-    features: [
-      { tr: "Yeni Seçkiler", en: "New Edits" },
-      { tr: "Mevsimsel", en: "Seasonal" },
-      { tr: "Şeffaf Bilgi", en: "Clear Details" },
-    ],
-    visualLabel: { tr: "Vitrinden seçilenler", en: "Selected from the storefront" },
-    isActive: true,
-    sortOrder: 3,
-  },
-  {
-    id: "home-hero-events",
-    title: {
-      tr: "Organizasyonlara doğal ve zarif bir imza.",
-      en: "A natural, elegant signature for events.",
-    },
-    titleEmphasis: { tr: "doğal ve zarif", en: "natural, elegant" },
-    description: {
-      tr: "Düğün, nişan, açılış ve kurumsal etkinlikler için mekanın ruhuna uyum sağlayan çiçek tasarımları planlıyoruz.",
-      en: "We plan floral designs tailored to the atmosphere of weddings, engagements, openings and corporate events.",
-    },
-    eyebrow: { tr: "Organizasyon ve Etkinlikler", en: "Organizations and Events" },
-    imageUrl: "/stitch-pages/corporate-02.jpg",
-    imageAlt: {
-      tr: "Antalya sahilinde çiçeklerle hazırlanmış düğün alanı",
-      en: "Wedding venue decorated with flowers on the Antalya coast",
-    },
-    primaryCta: {
-      href: "/toptan",
-      label: { tr: "Projenizi Anlatın", en: "Tell Us About Your Event" },
-      tone: "brand",
-    },
-    secondaryCta: {
-      href: "/iletisim",
-      label: { tr: "İletişime Geçin", en: "Get in Touch" },
-      tone: "neutral",
-    },
-    features: [
-      { tr: "Düğün", en: "Weddings" },
-      { tr: "Davet", en: "Celebrations" },
-      { tr: "Kurumsal", en: "Corporate" },
-    ],
-    visualLabel: { tr: "Mekana özel çiçek tasarımı", en: "Venue-specific floral design" },
-    isActive: true,
-    sortOrder: 4,
-  },
-] satisfies HomeHeroSlide[];
-
 const featureIcons = [Leaf, Clock3, HeartHandshake] as const;
 
 type HomeHeroSliderProps = {
   autoPlayMs?: number;
   locale: Locale;
-  slides?: HomeHeroSlide[];
+  slides: HomeHeroSlide[];
 };
 
 export function HomeHeroSlider({
   autoPlayMs = 5_000,
   locale,
-  slides = homeHeroSlides,
+  slides,
 }: HomeHeroSliderProps) {
   const visibleSlides = slides
     .filter((slide) => slide.isActive)
@@ -253,6 +61,8 @@ export function HomeHeroSlider({
   const [isHovered, setIsHovered] = useState(false);
   const [isFocusWithin, setIsFocusWithin] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const gesture = useRef<{ id: number; x: number; y: number; time: number } | null>(null);
+  const suppressClick = useRef(false);
   const [isUserPaused, setIsUserPaused] = useState(false);
   const autoPlayPaused =
     reduceMotion || isHovered || isFocusWithin || isDragging || isUserPaused;
@@ -273,11 +83,28 @@ export function HomeHeroSlider({
     setActiveIndex((index + visibleSlides.length) % visibleSlides.length);
   }
 
-  function handleDragEnd(_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) {
+  function startGesture(event: PointerEvent<HTMLDivElement>) {
+    if (reduceMotion || !event.isPrimary || event.button !== 0) return;
+    suppressClick.current = false;
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+    setIsDragging(true);
+  }
+
+  function endGesture(event: PointerEvent<HTMLDivElement>, cancelled = false) {
+    const start = gesture.current;
+    if (!start || start.id !== event.pointerId) return;
+    gesture.current = null;
     setIsDragging(false);
-    const shouldChange = Math.abs(info.offset.x) > 60 || Math.abs(info.velocity.x) > 500;
-    if (!shouldChange) return;
-    showSlide(activeIndex + (info.offset.x < 0 ? 1 : -1));
+    if (cancelled) return;
+
+    const horizontal = event.clientX - start.x;
+    const vertical = event.clientY - start.y;
+    if (Math.abs(horizontal) <= Math.abs(vertical)) return;
+    const elapsed = Math.max(event.timeStamp - start.time, 1);
+    if (Math.abs(horizontal) > 60 || (Math.abs(horizontal) > 12 && Math.abs(horizontal) / elapsed > 0.5)) {
+      suppressClick.current = true;
+      showSlide(activeIndex + (horizontal < 0 ? 1 : -1));
+    }
   }
 
   return (
@@ -298,26 +125,26 @@ export function HomeHeroSlider({
           {visibleSlides.map((slide, index) => {
             const active = index === activeIndex;
             return (
-              <motion.div
-                animate={{ opacity: active ? 1 : 0, scale: active ? 1 : 1.008 }}
+              <div
+                data-current={active}
                 aria-hidden={!active}
                 aria-label={`${index + 1} / ${visibleSlides.length}: ${slide.title[locale]}`}
                 aria-roledescription="slide"
-                className="col-start-1 row-start-1 grid min-h-full lg:h-[560px] lg:grid-cols-[1.05fr_.95fr]"
-                drag={active && !reduceMotion ? "x" : false}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.08}
+                className="home-hero-slide col-start-1 row-start-1 grid min-h-full lg:h-[560px] lg:grid-cols-[1.05fr_.95fr]"
                 inert={!active}
                 key={slide.id}
-                onDragEnd={handleDragEnd}
-                onDragStart={() => setIsDragging(true)}
-                role="group"
-                style={{
-                  pointerEvents: active ? "auto" : "none",
-                  visibility: active ? "visible" : "hidden",
-                  zIndex: active ? 1 : 0,
+                onPointerDown={active ? startGesture : undefined}
+                onPointerUp={active ? endGesture : undefined}
+                onPointerCancel={active ? event => endGesture(event, true) : undefined}
+                onPointerLeave={active ? event => endGesture(event, true) : undefined}
+                onDragStart={event => event.preventDefault()}
+                onClickCapture={event => {
+                  if (!suppressClick.current || event.detail === 0) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  suppressClick.current = false;
                 }}
-                transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+                role="group"
               >
                 <div className="relative z-10 flex flex-col justify-center p-5 sm:p-8 lg:p-14">
                   <span className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#d4dfd5] bg-[#e2eae3] px-3 py-1.5 text-[11px] font-semibold text-[#2d4233]">
@@ -350,14 +177,7 @@ export function HomeHeroSlider({
                 </div>
 
                 <div className="relative hidden min-h-[560px] bg-[#f5efeb] lg:block">
-                  {active && <Image
-                    alt={slide.imageAlt[locale]}
-                    className="object-cover"
-                    fill
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    sizes="(min-width: 1240px) 560px, 45vw"
-                    src={slide.imageUrl}
-                  />}
+                  {active && <DesktopHeroImage src={slide.imageUrl} alt={slide.imageAlt[locale]} first={index === 0} />}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
                   {slide.featuredProduct ? (
                     <FeaturedProductCard locale={locale} product={slide.featuredProduct} />
@@ -374,7 +194,7 @@ export function HomeHeroSlider({
                 </div>
 
                 {active && <MobileVisualCard locale={locale} slide={slide} />}
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -425,6 +245,25 @@ export function HomeHeroSlider({
         </div>
       </div>
     </section>
+  );
+}
+
+function DesktopHeroImage({ src, alt, first }: { src: string; alt: string; first: boolean }) {
+  const { props } = getImageProps({
+    src,
+    alt,
+    fill: true,
+    sizes: "(min-width: 1240px) 560px, 45vw",
+    className: "object-cover",
+    loading: first ? "eager" : "lazy",
+    fetchPriority: first ? "high" : "auto",
+  });
+  return (
+    <picture>
+      <source media="(min-width: 1024px)" srcSet={props.srcSet} sizes={props.sizes} />
+      {/* Next generates the responsive URLs. A data URI avoids downloading this hidden image on mobile. */}
+      <img {...props} alt={alt} srcSet={undefined} sizes={undefined} src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+    </picture>
   );
 }
 
