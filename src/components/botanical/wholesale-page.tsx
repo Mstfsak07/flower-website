@@ -19,7 +19,7 @@ import type { WholesaleCatalog } from "@/lib/types";
 
 const categoryCards = [
   {
-    image: "/stitch-pages/store-07.jpg",
+    image: "/riva-catalog/hd/vbt1798.png",
     title: { tr: "Kesme Çiçekler", en: "Cut Flowers" },
     description: {
       tr: "Tür, renk ve kullanım amacına göre planlanan çiçek seçenekleri.",
@@ -27,7 +27,7 @@ const categoryCards = [
     },
   },
   {
-    image: "/stitch-pages/arrangements-03.jpg",
+    image: "/riva-catalog/hd/vbt1520.png",
     title: { tr: "Buket ve Aranjmanlar", en: "Bouquets and Arrangements" },
     description: {
       tr: "Kurumsal gönderim ve çoklu ihtiyaçlar için birlikte belirlenen tasarımlar.",
@@ -35,7 +35,7 @@ const categoryCards = [
     },
   },
   {
-    image: "/stitch-pages/corporate-04.jpg",
+    image: "/riva-catalog/hd/vbt1430.png",
     title: { tr: "Mekan Çiçekleri", en: "Venue Flowers" },
     description: {
       tr: "Ofis, mağaza, otel ve karşılama alanları için mekana uyumlu seçimler.",
@@ -43,7 +43,7 @@ const categoryCards = [
     },
   },
   {
-    image: "/stitch-pages/corporate-05.jpg",
+    image: "/riva-catalog/hd/cprm211.png",
     title: { tr: "Organizasyon Çiçekleri", en: "Event Flowers" },
     description: {
       tr: "Düğün, davet, açılış ve etkinlik brieflerine göre şekillenen çiçek çalışmaları.",
@@ -135,12 +135,13 @@ export function WholesalePage({ catalog, filters, locale }: WholesalePageProps) 
           </div>
           <div className="relative min-h-[360px] bg-[#eee7df] lg:min-h-[590px]">
             <Image
-              alt={tr ? "Otel lobisinde büyük tropik çiçek aranjmanı" : "Large tropical flower arrangement in a hotel lobby"}
+              alt={tr ? "Mor orkide ve palmiye yapraklı büyük aranjman" : "Large purple orchid and palm leaf arrangement"}
               className="object-cover"
               fill
               preload
+              quality={90}
               sizes="(max-width: 1023px) 100vw, 52vw"
-              src="/stitch-pages/corporate-07.jpg"
+              src="/riva-catalog/hd/vbt1634.png"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
             <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/55 bg-[#fffdfa]/90 p-5 backdrop-blur-md sm:inset-x-8 sm:bottom-8">
@@ -173,7 +174,7 @@ export function WholesalePage({ catalog, filters, locale }: WholesalePageProps) 
           {categoryCards.map((category) => (
             <article className="group overflow-hidden rounded-[1.6rem] border border-[#e8dfd5] bg-white shadow-[0_16px_40px_-30px_rgba(70,50,40,.3)]" key={category.title.tr}>
               <div className="relative aspect-[4/3] overflow-hidden bg-[#eee7df]">
-                <Image alt={category.title[locale]} className="object-cover transition duration-500 group-hover:scale-[1.04]" fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw" src={category.image} />
+                <Image alt={category.title[locale]} className="object-cover transition duration-500 group-hover:scale-[1.04]" fill quality={90} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw" src={category.image} />
               </div>
               <div className="p-5">
                 <h3 className="font-noto-serif text-2xl font-semibold text-[#7d211d]">{category.title[locale]}</h3>

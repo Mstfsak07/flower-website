@@ -1,5 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
-
+import Image from "next/image";
 import { Mail, Phone, UserRound } from "lucide-react";
 import { redirect } from "next/navigation";
 
@@ -121,26 +120,32 @@ export default async function AccountPage() {
 
       <section className="grid grid-cols-1 gap-8 md:grid-cols-2">
         <div className="relative h-64 overflow-hidden rounded-lg">
-          <img
-            alt="Luxury Floral"
-            className="h-full w-full object-cover grayscale transition-all duration-700 hover:grayscale-0"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbjCZs0VnxV2UZmBlzY-db7m9DonwcuQmg4T7yklRsJmdYb_xa0cfbs90hFLV-kqE8Z9ZPPE_QT_9Z20B5UqsehEYeJel7PN9YwORZgdmYWFB2fxVs033ipspRVObj5aC2fmE7JoqTCkM_Y07FAeEwDqYLPVcvpoYg0rWfDkYpliRi6tou5A2l13y-qkda1-VNs9ONJiIjn4DDVsazipLFDzYFvrqus207LLVEbZH7fLGRIjphc3rOB0dxHdV8dGRySn3FtU5XYbXa"
+          <Image
+            fill
+            quality={90}
+            sizes="(max-width: 767px) 100vw, 600px"
+            alt="Pembe gül buketi"
+            className="object-cover"
+            src="/riva-catalog/hd/vbt1798.png"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent opacity-60" />
           <div className="absolute bottom-6 left-6">
-            <p className="font-serif text-xl italic text-[#f2ca50]">Signature Series</p>
+            <p className="font-serif text-xl italic text-[#f2ca50]">Gül buketleri</p>
           </div>
         </div>
 
         <div className="relative h-64 overflow-hidden rounded-lg">
-          <img
-            alt="Exotic Blooms"
-            className="h-full w-full object-cover grayscale transition-all duration-700 hover:grayscale-0"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNqeBf3sDbRjGSdTQXTE2d3YnS7opZNv_GK31IcJ20IKrSTd64LqDC0hMSirr22iU75KZtCsv0gQJENg2u_ve6r9T-l0LAi2zfrkgPI_CFs2ApZDDsh7LuaQqUjiR3uGyGRAHW-yrOAaSHM0bWLL_FjEcKZowUktDECAXSul_syekd_wb754Ijw9Dp26McKpsmGVYyAVqfZzOxVYl3zdJy1Tdm2FWPawWwPenmDVPh76tnGzBkxYQdaer9ReZ6rrS_uwNHu2UurumY"
+          <Image
+            fill
+            quality={90}
+            sizes="(max-width: 767px) 100vw, 600px"
+            alt="Beyaz orkide"
+            className="object-cover object-top"
+            src="/riva-catalog/hd/at6343.png"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent opacity-60" />
           <div className="absolute bottom-6 left-6">
-            <p className="font-serif text-xl italic text-[#f2ca50]">Night Bloomers</p>
+            <p className="font-serif text-xl italic text-[#f2ca50]">Orkideler</p>
           </div>
         </div>
       </section>

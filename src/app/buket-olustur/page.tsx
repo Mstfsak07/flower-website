@@ -30,7 +30,7 @@ export default async function BouquetBuilderPage() {
         className="min-h-screen bg-cover bg-center"
         style={{
           backgroundImage:
-            "radial-gradient(circle at top left, rgba(212,175,55,0.22), transparent 30%), linear-gradient(180deg, rgba(3,8,5,0.92), rgba(3,8,5,0.98)), url('/arkaplan.png?v=20260419001142')",
+            "radial-gradient(circle at top left, rgba(212,175,55,0.22), transparent 30%), linear-gradient(180deg, rgba(3,8,5,0.92), rgba(3,8,5,0.98)), url('/arkaplan.webp')",
         }}
       >
         <div className="mx-auto max-w-7xl px-6 pb-20 pt-32 md:px-8">

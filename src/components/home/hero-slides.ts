@@ -48,10 +48,10 @@ export const homeHeroSlides = [
       en: "Each order is arranged with fresh-cut flowers in our Kepez atelier.",
     },
     eyebrow: { tr: "Kepez Floral Atelier", en: "Kepez Floral Atelier" },
-    imageUrl: "/stitch-pages/store-07.jpg",
+    imageUrl: "/riva-catalog/hd/vbt1404.png",
     imageAlt: {
-      tr: "Riva Çiçekçilik imza gül buketi",
-      en: "Riva Flower Atelier signature rose bouquet",
+      tr: "Kutuda lila gül, lilyum ve papatya aranjmanı",
+      en: "Lilac rose, lily and daisy arrangement in a box",
     },
     primaryCta: {
       href: `${whatsappBase}?text=Merhaba%20Riva%20Çiçekçilik,%20sipariş%20vermek%20istiyorum.`,
@@ -99,10 +99,10 @@ export const homeHeroSlides = [
       en: "We create tailored product and delivery plans for businesses, recurring orders and higher-volume requests.",
     },
     eyebrow: { tr: "Toptan Çiçek", en: "Wholesale Flowers" },
-    imageUrl: "/stitch-pages/corporate-07.jpg",
+    imageUrl: "/riva-catalog/hd/vbt1634.png",
     imageAlt: {
-      tr: "Kurumsal mekan için büyük çiçek aranjmanı",
-      en: "Large floral arrangement for a corporate venue",
+      tr: "Mekan için mor orkide ve palmiye yapraklı büyük aranjman",
+      en: "Large purple orchid and palm leaf arrangement for a venue",
     },
     primaryCta: {
       href: "/toptan",
@@ -135,10 +135,10 @@ export const homeHeroSlides = [
       en: "Browse new products and seasonal storefront content in our shop.",
     },
     eyebrow: { tr: "Kampanyalar", en: "Campaigns" },
-    imageUrl: "/stitch-pages/store-05.jpg",
+    imageUrl: "/riva-catalog/hd/at5841.png",
     imageAlt: {
-      tr: "Kadife kutuda kırmızı gül aranjmanı",
-      en: "Red rose arrangement in a velvet box",
+      tr: "Siyah kutuda kırmızı gül aranjmanı",
+      en: "Red rose arrangement in a black box",
     },
     primaryCta: {
       href: "/magaza",
@@ -166,10 +166,10 @@ export const homeHeroSlides = [
       en: "We plan floral designs tailored to the atmosphere of weddings, engagements, openings and corporate events.",
     },
     eyebrow: { tr: "Organizasyon ve Etkinlikler", en: "Organizations and Events" },
-    imageUrl: "/stitch-pages/corporate-02.jpg",
+    imageUrl: "/riva-catalog/hd/vbt1424.png",
     imageAlt: {
-      tr: "Antalya sahilinde çiçeklerle hazırlanmış düğün alanı",
-      en: "Wedding venue decorated with flowers on the Antalya coast",
+      tr: "Vazoda beyaz gül, lavanta ve okaliptüs aranjmanı",
+      en: "White rose, lavender and eucalyptus arrangement in a vase",
     },
     primaryCta: {
       href: "/toptan",

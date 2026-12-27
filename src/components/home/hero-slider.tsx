@@ -124,6 +124,7 @@ export function HomeHeroSlider({
         <div aria-live={autoPlayPaused ? "polite" : "off"} className="grid">
           {visibleSlides.map((slide, index) => {
             const active = index === activeIndex;
+            const Title = index === 0 ? "h1" : "h2";
             return (
               <div
                 data-current={active}
@@ -150,9 +151,9 @@ export function HomeHeroSlider({
                   <span className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#d4dfd5] bg-[#e2eae3] px-3 py-1.5 text-[11px] font-semibold text-[#2d4233]">
                     <Leaf className="size-3.5" /> {slide.eyebrow[locale]}
                   </span>
-                  <h1 className={`${serif.className} max-w-2xl text-[36px] font-semibold leading-[1.08] tracking-[-0.025em] text-[#881414] sm:text-5xl lg:text-[58px]`}>
+                  <Title className={`${serif.className} max-w-2xl text-[36px] font-semibold leading-[1.08] tracking-[-0.025em] text-[#881414] sm:text-5xl lg:text-[58px]`}>
                     {renderEmphasizedTitle(slide.title[locale], slide.titleEmphasis[locale])}
-                  </h1>
+                  </Title>
                   <p className="mt-4 max-w-xl text-[14px] leading-6 text-[#6e6259] sm:text-base sm:leading-7">
                     {slide.description[locale]}
                   </p>
@@ -253,6 +254,7 @@ function DesktopHeroImage({ src, alt, first }: { src: string; alt: string; first
     src,
     alt,
     fill: true,
+    quality: 90,
     sizes: "(min-width: 1240px) 560px, 45vw",
     className: "object-cover",
     loading: first ? "eager" : "lazy",
