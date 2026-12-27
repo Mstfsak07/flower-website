@@ -11,6 +11,7 @@
  *   if (deny) return deny;
  */
 
+import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { readAuthSessionFromRequest, readCurrentAuthUser, refreshSessionUser } from "@/lib/auth-server";
 import type { AuthUser } from "@/lib/types";
@@ -39,6 +40,16 @@ export function isAdminRequestAuthorized(request: Pick<Request, "headers">) {
 export async function readCurrentAdminUser(): Promise<AuthUser | null> {
   const user = await refreshSessionUser(await readCurrentAuthUser());
   return user?.role === "ADMIN" ? user : null;
+}
+
+/**
+ * Call first in every admin page, before reading data. A redirect in the layout is
+ * not enough: the page renders in parallel and its output is still sent.
+ */
+export async function requireAdminPage(): Promise<AuthUser> {
+  const user = await readCurrentAdminUser();
+  if (!user) redirect("/giris?redirect=/admin");
+  return user;
 }
 
 export async function canCurrentUserAccessAdminPage() {

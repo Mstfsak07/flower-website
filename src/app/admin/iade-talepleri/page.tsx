@@ -1,13 +1,13 @@
 import Link from "next/link";
 
 import { AdminShell } from "@/components/admin-shell";
-import { readCurrentAdminUser } from "@/lib/admin-guard";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { getAdminReturnRequestsRepo } from "@/lib/repositories/admin-repository";
 import type { ReturnRequest } from "@/lib/types";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 export default async function AdminReturnRequestsPage() {
-  const adminUser = await readCurrentAdminUser();
+  const adminUser = await requireAdminPage();
   const requests = await getAdminReturnRequestsRepo();
 
   return (

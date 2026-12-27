@@ -7,12 +7,7 @@ import { isAdminRequestAuthorized } from "@/lib/admin-guard";
 
 export function proxy(request: NextRequest) {
   const session = readAuthSessionFromRequest(request);
-  const response = NextResponse.next();
   const pathname = request.nextUrl.pathname;
-
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 
   if (pathname.startsWith("/admin") && session?.user.role !== "ADMIN") {
     const loginUrl = new URL("/giris", request.url);
@@ -34,9 +29,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.json({ ok: false, message }, { status: 401 });
   }
 
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)"],
+  matcher: ["/admin/:path*", "/hesabim/:path*", "/api/admin/:path*"],
 };

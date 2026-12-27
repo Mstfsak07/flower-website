@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { AdminShell } from "@/components/admin-shell";
-import { readCurrentAdminUser } from "@/lib/admin-guard";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { getAdminOrdersRepo } from "@/lib/repositories/admin-repository";
 import { formatDate, formatPrice } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ type AdminOrdersPageProps = {
 };
 
 export default async function AdminOrdersPage({ searchParams }: AdminOrdersPageProps) {
-  const adminUser = await readCurrentAdminUser();
+  const adminUser = await requireAdminPage();
   const filters = (await searchParams) ?? {};
 
   const q = filters.q?.trim().toLowerCase() ?? "";

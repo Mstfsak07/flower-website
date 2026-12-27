@@ -1,6 +1,8 @@
+import { requireAdminPage } from "@/lib/admin-guard";
 import { AdminShell } from "@/components/admin-shell";
 
-export default function AdminCampaignsPage() {
+export default async function AdminCampaignsPage() {
+  await requireAdminPage();
   return (
     <AdminShell
       currentPath="/admin/kuponlar"

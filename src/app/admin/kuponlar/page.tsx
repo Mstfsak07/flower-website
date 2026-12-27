@@ -1,9 +1,11 @@
+import { requireAdminPage } from "@/lib/admin-guard";
 import { AdminCouponForm } from "@/components/admin-coupon-form";
 import { AdminShell } from "@/components/admin-shell";
 import { getAdminCouponsRepo } from "@/lib/repositories/admin-repository";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 export default async function AdminCouponsPage() {
+  await requireAdminPage();
   const coupons = await getAdminCouponsRepo();
 
   return (

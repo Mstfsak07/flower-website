@@ -1,10 +1,10 @@
 import { AdminShell } from "@/components/admin-shell";
-import { readCurrentAdminUser } from "@/lib/admin-guard";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { getAdminUsersRepo } from "@/lib/repositories/admin-repository";
 import { formatDate } from "@/lib/utils";
 
 export default async function AdminUsersPage() {
-  const adminUser = await readCurrentAdminUser();
+  const adminUser = await requireAdminPage();
   const users = await getAdminUsersRepo();
   const admins = users.filter((user) => user.role === "ADMIN");
   const customers = users.filter((user) => user.role === "CUSTOMER");

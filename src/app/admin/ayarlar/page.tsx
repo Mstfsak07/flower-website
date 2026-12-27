@@ -1,9 +1,11 @@
+import { requireAdminPage } from "@/lib/admin-guard";
 import { AdminShell } from "@/components/admin-shell";
 import { BusinessForm } from "@/components/business-form";
 import { readBusiness } from "@/lib/read-business";
 import { visualExperienceConfigs } from "@/lib/data";
 
 export default async function AdminSettingsPage() {
+  await requireAdminPage();
   const {data,writable} = await readBusiness();
   return (
     <AdminShell

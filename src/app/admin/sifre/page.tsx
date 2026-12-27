@@ -1,9 +1,9 @@
 import { AdminPasswordForm } from "@/components/admin-password-form";
 import { AdminShell } from "@/components/admin-shell";
-import { readCurrentAdminUser } from "@/lib/admin-guard";
+import { requireAdminPage } from "@/lib/admin-guard";
 
 export default async function AdminPasswordPage() {
-  const adminUser = await readCurrentAdminUser();
+  const adminUser = await requireAdminPage();
 
   return (
     <AdminShell

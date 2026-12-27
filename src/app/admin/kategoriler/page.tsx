@@ -1,7 +1,9 @@
+import { requireAdminPage } from "@/lib/admin-guard";
 import { AdminShell } from "@/components/admin-shell";
 import { categories } from "@/lib/data";
 
-export default function AdminCategoriesPage() {
+export default async function AdminCategoriesPage() {
+  await requireAdminPage();
   return (
     <AdminShell
       currentPath="/admin/urunler"
